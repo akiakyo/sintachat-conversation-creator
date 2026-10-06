@@ -1,0 +1,134 @@
+/* The generator's own page: a Word-style ribbon across the top and the phone frame underneath.
+   Everything inside the frame is the real chat room's styling (vendor/, loaded in room.html); this
+   file only lays out around it. */
+html,body{height:100%}
+body{margin:0;background:var(--bg)}
+.gen{display:grid;grid-template-rows:auto 1fr;height:100vh}
+
+/* ---- top bar: brand, tabs, actions ---- */
+.gen-top{position:relative;z-index:2;background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--font-dm-sans),Inter,system-ui,sans-serif;font-size:.84rem;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.gen-top[hidden]{display:none}
+.gen-bar{display:flex;align-items:center;gap:18px;padding:8px 16px 0}
+.gen-brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding-bottom:8px}
+.gen-brand b{display:block;font-size:.92rem}
+.gen-brand small{color:var(--muted);font-size:.68rem}
+.gen-tabs{display:flex;gap:2px;flex:1 1 auto;align-self:flex-end;overflow-x:auto;scrollbar-width:none}
+.gen-tabs button{position:relative;padding:9px 14px 11px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.gen-tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.gen-tabs button[aria-selected="true"]{color:var(--brand)}
+.gen-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--brand)}
+.gen-actions{display:flex;gap:8px;flex:0 0 auto;padding-bottom:8px}
+.gen-actions button,.gen-show{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.gen-actions .gen-primary{border-color:transparent;background:var(--brand);color:#fff;font-weight:800}
+
+/* ---- ribbon: the chosen tab's groups, side by side ---- */
+.gen-ribbon{display:flex;align-items:stretch;min-height:112px;padding:10px 16px 6px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper))}
+.gen-pane{display:flex;align-items:stretch;flex:1 1 auto;min-width:0;overflow-x:auto}
+.gen-pane[hidden]{display:none}
+.gen-group{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:0 16px;border-right:1px solid var(--line)}
+.gen-group:first-child{padding-left:0}
+.gen-group.grow{flex:1 1 auto;min-width:320px}
+.gen-cap{align-self:center;color:var(--muted);font-size:.66rem;font-weight:700;letter-spacing:.04em}
+.gen-fields{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.gen-fields label{display:grid;gap:3px;font-size:.7rem;font-weight:700;color:var(--muted)}
+.gen-top input:not([type=checkbox]),.gen-top select,.gen-top textarea{box-sizing:border-box;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-weight:500}
+.gen-top input:not([type=checkbox]){width:150px}
+.gen-top input.short{width:76px}
+.gen-top input.wide{width:260px}
+.gen-top select{min-width:150px}
+.gen-top input:focus,.gen-top select:focus,.gen-top textarea:focus{outline:2px solid color-mix(in srgb,var(--brand) 40%,transparent);border-color:var(--brand)}
+.gen-top textarea{width:100%;height:auto;min-height:72px;padding:8px 10px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:.78rem;line-height:1.45}
+.gen-checks{display:grid;gap:6px;align-content:center;flex:1}
+.gen-checks.two{grid-template-columns:repeat(2,auto);gap:6px 16px}
+.gen-check{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;cursor:pointer}
+.gen-help{max-width:300px}
+.gen-help p{margin:0;color:var(--muted);font-size:.72rem;line-height:1.45}
+.gen-help code{font-size:.7rem}
+.gen-credit{flex:0 0 auto;align-self:center;padding-left:16px;text-align:right;color:var(--muted);white-space:nowrap}
+.gen-credit p{margin:0;font-size:.74rem}
+.gen-credit p svg{color:var(--brand);vertical-align:-1px}
+.gen-credit b{color:var(--ink)}
+.gen-credit small{font-size:.66rem}
+
+/* ---- the stage and the phone frame ---- */
+.gen-stage{position:relative;display:grid;place-items:center;overflow:auto;padding:24px;min-height:0}
+.gen-show{position:fixed;top:12px;left:12px;z-index:5;background:var(--paper);opacity:.25}
+.gen-show:hover{opacity:1}
+/* An iframe the size of the phone, so the chat styles lay the room out as a phone. */
+.gen-frame{position:relative;overflow:hidden;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.35);background:var(--bg)}
+.gen-frame iframe{display:block;width:100%;height:100%;border:0}
+body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
+
+}
+
+/* ---- the Conversation tab: one row per message ---- */
+.gen-msgs{display:grid;gap:5px;max-height:190px;margin:0;padding:0 4px 0 0;overflow-y:auto;list-style:none;counter-reset:msg}
+.gen-msg{display:flex;align-items:center;gap:6px}
+.gen-num{width:18px;flex:0 0 auto;color:var(--muted);font-size:.66rem;text-align:right}
+.gen-who{flex:0 0 74px;height:32px;border:0;border-radius:999px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer}
+.gen-msg.is-them .gen-who{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.gen-msg.is-me .gen-who{background:var(--brand);color:#fff}
+.gen-top .gen-msg .gen-text{flex:1 1 auto;width:auto;min-width:120px;height:32px}
+.gen-top .gen-msg select{min-width:0;height:32px;padding:0 6px}
+.gen-top .gen-msg .gen-react{width:118px}
+.gen-top .gen-msg .gen-count{width:56px}
+.gen-top .gen-msg .gen-count:disabled{opacity:.4}
+.gen-icon{flex:0 0 28px;height:28px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+.gen-icon:hover:not(:disabled){color:var(--ink)}
+.gen-icon.danger:hover{color:#ef4444;border-color:#ef4444}
+.gen-icon:disabled{opacity:.3;cursor:default}
+.gen-add{display:flex;gap:8px;padding-left:24px}
+.gen-add button{height:32px;padding:0 14px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.gen-add button:hover{border-color:var(--brand);color:var(--brand)}
+#addMe{border-style:solid;border-color:color-mix(in srgb,var(--brand) 50%,transparent);color:var(--brand)}
+/* With the ribbon hidden (for a screenshot or the download), the phone area takes the whole window. */
+.gen:has(.gen-top[hidden]){grid-template-rows:1fr}
+
+/* ---- phones and small windows: the tools stack above the preview, and the page scrolls ---- */
+@media(max-width:900px){
+  html,body{height:auto;min-height:100%}
+  .gen{display:block;height:auto;min-height:100vh}
+  .gen-bar{flex-wrap:wrap;gap:10px;padding:10px 12px 0}
+  .gen-brand{flex:1 1 100%;padding-bottom:0}
+  .gen-actions{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:2px}
+  .gen-actions .gen-primary{grid-column:1/-1}
+  .gen-actions button{padding:0 10px}
+  .gen-tabs{flex:1 1 100%}
+  .gen-tabs button{padding:9px 11px 11px}
+  .gen-ribbon{display:block;min-height:0;padding:4px 12px 10px}
+  .gen-pane{display:block;overflow:visible}
+  .gen-group{padding:10px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .gen-group.grow{min-width:0}
+  .gen-group:last-child{border-bottom:0}
+  .gen-cap{align-self:flex-start;order:-1}
+  .gen-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gen-top input:not([type=checkbox]),.gen-top input.short,.gen-top input.wide,.gen-top select{width:100%;min-width:0}
+  .gen-checks.two{grid-template-columns:1fr 1fr}
+  .gen-help{max-width:none}
+  .gen-credit{display:block;padding:12px 0 2px;text-align:center}
+  /* One message per card: who and the text, then reaction, count and the move / remove buttons. */
+  .gen-msgs{display:flex;flex-direction:column;max-height:none;overflow:visible;gap:8px;padding:0}
+  .gen-msg{flex-wrap:wrap;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .gen-num{display:none}
+  .gen-who{flex:0 0 72px}
+  .gen-top .gen-msg .gen-text{flex:1 1 calc(100% - 80px);min-width:0}
+  .gen-top .gen-msg .gen-react{flex:1 1 auto;width:auto}
+  .gen-top .gen-msg .gen-count{flex:0 0 60px}
+  .gen-icon{flex:0 0 32px;height:32px}
+  .gen-add{display:grid;grid-template-columns:1fr 1fr;padding-left:0;margin-top:4px}
+  .gen-add button{height:38px}
+  .gen-stage{display:flex;justify-content:center;padding:16px 12px 28px;overflow:visible}
+}
+
+/* Lucide icons beside the ribbon's labels. */
+.gen-actions button,.gen-show,.gen-add button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.gen-tabs button{display:inline-flex;align-items:center;gap:7px}
+.gen-tabs button svg{opacity:.85}
+.gen-icon{display:inline-grid;place-items:center;padding:0}
+.gen-show[hidden]{display:none}
+@media(max-width:900px){
+  /* All five tabs fit on a phone: the icon above a small label. */
+  .gen-tabs{justify-content:space-between;gap:0;overflow:visible}
+  .gen-tabs button{flex:1 1 0;flex-direction:column;gap:3px;padding:6px 2px 9px;font-size:.7rem}
+  .gen-tabs button[aria-selected="true"]::after{left:22%;right:22%}
+}

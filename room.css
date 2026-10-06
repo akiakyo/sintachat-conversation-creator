@@ -1,0 +1,10 @@
+/* The preview is a picture of the chat room, sized by the iframe around it. It scrolls like the real
+   room and the message bar can be typed in; its buttons do nothing. */
+html,body{height:100%;margin:0;overflow:hidden}
+.conversation-page{height:100%}
+.conversation-shell :is(button,a){pointer-events:none}
+/* Scrollable, with the scrollbars hidden the way the live chat hides them. */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+/* The ">" in the message bar works, like the live chat's. */
+.conversation-shell .composer-actions-toggle{pointer-events:auto;cursor:pointer}

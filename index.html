@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" class="__variable_0eeb07 __variable_ab89dd __variable_6b6f87" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SintaChat | Conversation Generator</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<!-- The real chat room's styles, copied from sintachat.com in the order the page loads them, so the
+     preview is drawn by exactly the same rules as the live chat. See README.md for refreshing them. -->
+<link rel="stylesheet" href="vendor/8043e95a5eeceb1b.css">
+<link rel="stylesheet" href="vendor/21f9a39bc00cc53b.css">
+<link rel="stylesheet" href="vendor/2ec4d829862f9b70.css">
+<link rel="stylesheet" href="vendor/78c81b50514d7865.css">
+<link rel="stylesheet" href="vendor/db25a97f27084727.css">
+<link rel="stylesheet" href="vendor/0abc52d59876a5a0.css">
+<link rel="stylesheet" href="vendor/79933017c0f4e676.css">
+<link rel="stylesheet" href="generator.css">
+</head>
+<body>
+<div class="gen">
+  <!-- A ribbon across the top, the way Word lays out its tools: tabs, then the chosen tab's fields
+       side by side in labeled groups. The phone frame gets the whole space underneath. -->
+  <header class="gen-top" id="panel">
+    <div class="gen-bar">
+      <div class="gen-brand"><img src="assets/logo.png" alt="" width="28" height="28"><div><b>Conversation Generator</b><small>For SintaChat social posts</small></div></div>
+      <nav class="gen-tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" data-tab="convo" aria-selected="true"><i data-icon="messagesSquare"></i>Conversation</button>
+        <button type="button" role="tab" data-tab="partner" aria-selected="false"><i data-icon="user"></i>Partner</button>
+        <button type="button" role="tab" data-tab="bubbles" aria-selected="false"><i data-icon="messageCircle"></i>Bubbles</button>
+        <button type="button" role="tab" data-tab="extras" aria-selected="false"><i data-icon="sparkles"></i>Extras</button>
+        <button type="button" role="tab" data-tab="look" aria-selected="false"><i data-icon="palette"></i>Look</button>
+      </nav>
+      <div class="gen-actions">
+        <button type="button" class="gen-primary" id="randomize"><i data-icon="dices"></i>Generate random</button>
+        <button type="button" id="download"><i data-icon="download"></i>Download image</button>
+        <button type="button" id="hide"><i data-icon="eyeOff"></i>Hide for screenshot</button>
+      </div>
+    </div>
+
+    <div class="gen-ribbon">
+      <section class="gen-pane" data-pane="convo">
+        <div class="gen-group grow">
+          <ol class="gen-msgs" id="msgList" aria-label="Messages"></ol>
+          <div class="gen-add">
+            <button type="button" id="addThem"><i data-icon="plus"></i>Add partner</button>
+            <button type="button" id="addMe"><i data-icon="plus"></i>Add you</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="gen-pane" data-pane="partner" hidden>
+        <div class="gen-group">
+          <div class="gen-fields">
+            <label>Nickname <input id="pName" maxlength="24"></label>
+            <label>School <input id="pCampus" maxlength="60"></label>
+            <label>Chat timer <input id="timer" class="short" placeholder="04:12" maxlength="5"></label>
+          </div>
+          <span class="gen-cap">Who</span>
+        </div>
+        <div class="gen-group">
+          <div class="gen-fields">
+            <label>Vibe <select id="pVibe"></select></label>
+            <label>Interests <input id="pInterests" placeholder="Gaming, Music"></label>
+          </div>
+          <span class="gen-cap">Vibe</span>
+        </div>
+        <div class="gen-group">
+          <div class="gen-checks">
+            <label class="gen-check"><input type="checkbox" id="pPlus"> Plus badge</label>
+            <label class="gen-check"><input type="checkbox" id="pOnline" checked> Online</label>
+          </div>
+          <span class="gen-cap">Badges</span>
+        </div>
+      </section>
+
+      <section class="gen-pane" data-pane="bubbles" hidden>
+        <div class="gen-group">
+          <div class="gen-fields">
+            <label>Your bubble <select id="meStyle"></select></label>
+            <label>Partner's bubble <select id="themStyle"></select></label>
+          </div>
+          <span class="gen-cap">Bubbles</span>
+        </div>
+        <div class="gen-group gen-help">
+          <p>Like the real app: a chat color shows on your own bubbles only, and tints the room.</p>
+          <p>Premium skins show on both sides.</p>
+          <span class="gen-cap">Note</span>
+        </div>
+      </section>
+
+      <section class="gen-pane" data-pane="extras" hidden>
+        <div class="gen-group">
+          <div class="gen-checks two">
+            <label class="gen-check"><input type="checkbox" id="xConnected" checked> "Connected" note</label>
+            <label class="gen-check"><input type="checkbox" id="xDivider" checked> Time divider</label>
+            <label class="gen-check"><input type="checkbox" id="xWatermark" checked> SintaChat.com watermark</label>
+            <label class="gen-check"><input type="checkbox" id="xTyping"> Typing…</label>
+            <label class="gen-check"><input type="checkbox" id="xLoudspeaker"> Loudspeaker</label>
+            <label class="gen-check"><input type="checkbox" id="xVibeCard"> Same-vibe line</label>
+          </div>
+          <span class="gen-cap">Show</span>
+        </div>
+        <div class="gen-group">
+          <div class="gen-fields">
+            <label>Loudspeaker text <input id="lsText" class="wide" maxlength="100"></label>
+            <label>Text in the message bar <input id="draft" class="wide" placeholder="(empty)"></label>
+          </div>
+          <span class="gen-cap">Text</span>
+        </div>
+      </section>
+
+      <section class="gen-pane" data-pane="look" hidden>
+        <div class="gen-group">
+          <div class="gen-fields">
+            <label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+            <label>Frame size
+              <select id="frame">
+                <option value="phone">Phone (390 × 844)</option>
+                <option value="story">Story 9:16 (405 × 720)</option>
+                <option value="post">Post 4:5 (432 × 540)</option>
+                <option value="square">Square (480 × 480)</option>
+              </select>
+            </label>
+            <label>Zoom <select id="zoom"><option value="fit">Fit to screen</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+          </div>
+          <span class="gen-cap">Look</span>
+        </div>
+      </section>
+
+      <footer class="gen-credit">
+        <p>Made with ☕ &amp; ❤️ by <b>@akiakyo</b></p>
+      </footer>
+    </div>
+  </header>
+
+  <main class="gen-stage">
+    <button type="button" class="gen-show" id="show" hidden><i data-icon="eye"></i>Show tools</button>
+    <div class="gen-frame" id="frameBox">
+      <iframe id="roomFrame" src="room.html" title="Chat room preview"></iframe>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

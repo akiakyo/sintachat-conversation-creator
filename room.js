@@ -1,0 +1,148 @@
+/* The chat room preview, drawn inside an iframe the size of the phone frame so the real chat
+   stylesheets lay it out as a phone (their media queries read this frame, not the whole window).
+   The control panel (app.js) sends the state with postMessage; nothing here talks to a server. */
+
+// ---- rendering ----------------------------------------------------------------------------
+
+/** Classes and style for one bubble, decided the way MessageRow decides them. */
+function bubbleLook(style, mine, emoji, text) {
+  if (emoji) return { row: "message-system-emoji emoji-only-row", bubble: "", css: "" };
+  const [kind, value] = style.split(":");
+  if (kind === "skin") {
+    const length = text.trim().length;
+    const size = length <= 8 ? "plus-message-xs" : length <= 22 ? "plus-message-short" : "";
+    return { row: `message-system-normal sender-plus-message ${value !== "cat" ? `plus-bubble-${value}` : ""} ${size}`, bubble: "", css: "" };
+  }
+  if (kind === "color" && mine) {
+    return { row: "message-system-normal", bubble: "bubble-accent", css: `--bubble-accent:${value};--bubble-fill:${COLOR_FILL[value] || value}` };
+  }
+  return { row: "message-system-normal", bubble: "", css: "" };
+}
+
+// The message bar behaves like the live one on a phone: while it is focused or has text, End and the
+// action icons fold behind a ">" so the field can grow; tapping ">" brings them back until you type.
+let lastState = null, fieldFocused = false, actionsPinned = false, redrawing = false;
+
+function render(s) {
+  lastState = s;
+  const collapsed = (fieldFocused || !!(s.draft || "").trim()) && !actionsPinned;
+  document.documentElement.dataset.theme = s.theme;
+
+  const messages = s.messages || [];
+  const meColor = s.meStyle.startsWith("color:") ? s.meStyle.slice(6) : "";
+  let minute = s.startMinute;
+  // Steady from one edit to the next: whether a message lands in the same minute as the one before
+  // is decided by its position, not by a fresh dice roll on every keystroke.
+  const times = messages.map((m, i) => { if (i) minute += ((i * 7919 + s.startMinute * 31) % 100) < 55 ? 0 : 1; return minute });
+
+  const rows = [];
+  if (s.connected) rows.push(`<div class="connected-note">You are now connected with ${esc(s.pName || "your match")}.</div>`);
+  messages.forEach((m, i) => {
+    if (i === 0 && s.divider) rows.push(`<div class="imessage-date-divider" aria-hidden="true">${fmtTime(times[0])}</div>`);
+    if (s.vibeCard && i === Math.min(2, messages.length - 1) && i > 0) {
+      const line = `You're both ${[s.pVibe, s.pInterests.length ? `Into ${s.pInterests.slice(0, 2).join(", ")}` : ""].filter(Boolean).join(" & ")}`;
+      rows.push(`<div class="game-row game-row-invite game-row-vibe" role="status"><p class="game-row-vibe-line"><i class="game-row-mark" aria-hidden="true">✨</i><b>${esc(line)}</b></p></div>`);
+    }
+    const prev = messages[i - 1], next = messages[i + 1];
+    const groupedBefore = !!prev && prev.mine === m.mine && times[i - 1] === times[i];
+    const groupedAfter = !!next && next.mine === m.mine && times[i + 1] === times[i];
+    const emoji = isEmojiOnly(m.text);
+    const look = bubbleLook(m.mine ? s.meStyle : s.themStyle, m.mine, emoji, m.text);
+    const reactions = Object.entries(m.reactions);
+    const total = reactions.reduce((sum, [, n]) => sum + n, 0);
+    const last = i === messages.length - 1;
+    const body = emoji
+      ? `<div class="emoji-message-hitbox"><span class="imessage-emoji-only ${m.mine ? "mine" : "theirs"}">${esc(m.text)}</span></div>`
+      : `<div class="bubble ${look.bubble}"${look.css ? ` style="${look.css}"` : ""}><div class="imessage-content"><span class="imessage-text">${esc(m.text)}</span></div></div>`;
+    rows.push(`<div class="message-row ${m.mine ? "mine" : "theirs"} ${look.row} ${groupedBefore ? "grouped-before" : ""} ${groupedAfter ? "grouped-after" : ""} ${reactions.length ? "has-reactions" : ""} is-settled">
+      <div class="bubble-wrap"><div class="bubble-cluster"><div class="message-surface">${body}
+        ${reactions.length ? `<div class="reaction-summary"><div class="reaction-pill">${reactions.slice(0, 3).map(([e]) => `<i class="reaction-emoji">${e}</i>`).join("")}${total > reactions.length ? `<b class="reaction-count">${total}</b>` : ""}</div></div>` : ""}
+      </div>
+      ${!groupedAfter ? `<div class="message-meta"><span>${fmtTime(times[i])}</span>${m.mine ? "<small>Delivered</small>" : ""}</div>` : ""}
+      ${last && s.watermark ? `<span class="message-watermark" aria-hidden="true">SintaChat.com</span>` : ""}
+      </div></div></div>`);
+  });
+  if (s.typing) rows.push(`<div class="typing"><i></i><i></i><i></i><span>typing</span></div>`);
+
+  const plusChip = s.pPlus ? `<span class="wall-plus-chip chat-identity-badge id-badge">${lucide("gem", 12, 2.4)}<b>Plus</b></span>` : "";
+  const meta = [`<span class="partner-campus">${esc(s.pCampus || "Campus hidden")}</span>`,
+    s.pVibe ? `<span class="partner-detail">Vibe: ${esc(s.pVibe)}</span>` : "",
+    s.pInterests.length ? `<span class="partner-detail">Interests: ${s.pInterests.map(esc).join(" • ")}</span>` : ""].join("");
+
+  // The message bar can be typed in. While it is, the box itself is kept across the redraw -- the
+  // text arriving back from the panel is a keystroke behind, and putting it in would eat letters.
+  redrawing = true;
+  const typing = document.activeElement && document.activeElement.id === "composerInput" ? document.activeElement : null;
+  $("room").innerHTML = `
+  <section class="conversation-shell ${meColor ? "has-room-tint" : ""}"${meColor ? ` style="--chat-room-tint:${meColor}"` : ""}>
+    <div class="chat-timeline"><div class="chat-timeline-content">
+      <header class="partner-bar legacy-partner-bar">
+        <div class="legacy-avatar" aria-hidden="true"><img src="assets/user-profile.png" alt=""></div>
+        <div class="partner-copy legacy-partner-copy">
+          <small>CHATTING WITH</small>
+          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${plusChip}<i class="partner-online-dot ${s.pOnline ? "" : "idle"}"></i></div>
+          <div class="partner-meta">${meta}</div>
+        </div>
+        <div class="chat-time">${esc(s.timer || "04:12")}</div>
+        <div class="chat-header-actions">
+          <button type="button" class="chat-history-button">${lucide("userPlus", 17)}</button>
+          <button type="button" class="chat-block-button">${lucide("ban", 17)}</button>
+          <button type="button" class="chat-gift-button">${lucide("gift", 17)}</button>
+          <button type="button" class="chat-plus-button">${lucide("gem", 18)}</button>
+          <div class="more-wrap"><button class="more-button" type="button">${lucide("ellipsis", 20, 2.4)}</button></div>
+        </div>
+      </header>
+      ${s.loudspeaker ? `<div class="ls-bar is-live" role="status"><span class="ls-bar-icon" aria-hidden="true">${lucide("megaphone", 16)}</span><p><b>Loudspeaker</b>${esc(s.lsText)}</p></div>` : ""}
+      <div class="messages"><div class="message-flow">${rows.join("")}</div></div>
+    </div></div>
+    <div class="chat-bottom-controls">
+      <form class="composer composer-layout" onsubmit="return false">
+        <div class="tool-wrap composer-actions ${collapsed ? "is-collapsed" : ""}">
+          <button type="button" class="composer-actions-toggle" aria-label="Show more actions" tabindex="${collapsed ? 0 : -1}">${lucide("chevronRight", 24, 2.4)}</button>
+          <div class="composer-actions-row"${collapsed ? " inert" : ""}>
+            <button type="button" class="composer-end-button">End</button>
+            <i class="composer-actions-divider" aria-hidden="true"></i>
+            <button type="button" class="composer-action-icon">${GAME_ICON}</button>
+            <button type="button" class="composer-action-icon">${lucide("imagePlus", 24, 2)}</button>
+            <button type="button" class="composer-action-icon composer-voice-tool">${VOICE_ICON}</button>
+          </div>
+        </div>
+        <div class="composer-field">
+          <input id="composerInput" value="${esc(s.draft)}" placeholder="Say hi!" autocomplete="off" enterkeyhint="done">
+          <div class="tool-wrap composer-plus-wrap"><div class="composer-inline-tools"><button type="button" class="composer-inline-icon">${EMOJI_ICON}</button></div></div>
+        </div>
+        ${s.draft.trim() ? `<button type="button" class="composer-send-button">${lucide("send", 17, 2.1)}</button>` : ""}
+      </form>
+    </div>
+  </section>`;
+  redrawing = false;
+  if (typing) { redrawing = true; $("composerInput").replaceWith(typing); typing.focus(); redrawing = false }
+  // Like the live room, the newest message is in view. Whichever box scrolls (the timeline on a
+  // phone) is taken to its bottom, now and again once fonts and images have settled the layout.
+  const toBottom = () => document.querySelectorAll("#room *").forEach((el) => {
+    if (el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop = el.scrollHeight;
+  });
+  toBottom();
+  requestAnimationFrame(toBottom);
+  setTimeout(toBottom, 250);
+  document.fonts?.ready.then(toBottom);
+}
+
+
+window.addEventListener("message", (event) => { if (event.data && event.data.type === "render") render(event.data.state) });
+parent.postMessage({ type: "room-ready" }, "*");
+
+// Typing in the message bar: write only, nothing is sent. The panel keeps the text (Extras ->
+// "Text in the message bar") and redraws, which shows the send button the moment there is text.
+document.addEventListener("input", (event) => {
+  if (event.target && event.target.id === "composerInput") parent.postMessage({ type: "draft", value: event.target.value }, "*");
+});
+document.addEventListener("keydown", (event) => { if (event.target && event.target.id === "composerInput" && event.key === "Enter") event.preventDefault() });
+
+const isField = (el) => el && el.id === "composerInput";
+document.addEventListener("focusin", (event) => { if (isField(event.target) && !redrawing && !fieldFocused) { fieldFocused = true; actionsPinned = false; lastState && render(lastState) } });
+document.addEventListener("focusout", (event) => { if (isField(event.target) && !redrawing) { fieldFocused = false; lastState && render(lastState) } });
+document.addEventListener("input", (event) => { if (isField(event.target)) actionsPinned = false });
+// The ">" keeps the field focused (like the app) and unfolds the icons.
+document.addEventListener("mousedown", (event) => { if (event.target.closest && event.target.closest(".composer-actions-toggle")) event.preventDefault() });
+document.addEventListener("click", (event) => { if (event.target.closest && event.target.closest(".composer-actions-toggle")) { actionsPinned = true; lastState && render(lastState) } });
