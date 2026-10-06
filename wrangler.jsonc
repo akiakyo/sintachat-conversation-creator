@@ -1,0 +1,9 @@
+{
+  // The conversation generator: static files only, its own Worker -- separate from sintachat-web
+  // and sintachat-api. Free: static asset requests are not billed on Cloudflare.
+  "name": "sintachat-conversation",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "." },
+  "routes": [{ "pattern": "conversation.sintachat.com", "custom_domain": true }],
+  "workers_dev": false
+}
