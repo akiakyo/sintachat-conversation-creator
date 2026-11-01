@@ -11,12 +11,15 @@ There is no backend: nothing is sent anywhere.
    tab (Conversation, Partner, Bubbles, Extras, Look) and type straight into its fields:
    - **Look**: dark or light theme, frame size (phone, story 9:16, post 4:5, square), and zoom.
      "Fit to screen" (the default) shrinks the phone to fit the window.
-   - **Partner (header)**: nickname, school, vibe, interests, chat timer, Plus badge, online dot.
+   - **Partner (header)**: nickname, school, vibe, interests, chat timer, Plus mark, and Online or Away.
    - **Bubbles**: your bubble (plain, a premium skin, or a chat color) and the partner's
      (plain or a premium skin). As in the app, a chat color shows on your own bubbles only and tints
      the room.
-   - **Extras**: "connected" note, time divider, SintaChat.com watermark, typing dots, Loudspeaker,
-     the same-vibe line, and text sitting in the message bar.
+   - **Extras**: "connected" note, time divider, SintaChat.com watermark, typing dots, the same-vibe
+     line, the Loudspeaker bar (empty, an announcement, or hidden) and text sitting in the message bar.
+     **Conversation Ended** turns the room into the real ended screen: choose who ended it, your star
+     rating, and whether the conversation stays blurred. "You talked for" comes from the chat timer.
+     In the preview you can also tap the stars and "Tap to see the conversation", as on the site.
    - **Conversation**: one row per message. **＋ Add partner** and **＋ Add you** add a row; tap
      the Partner / You label to switch who sends it; pick a reaction and how many (×1–×3); ↑ ↓ to
      reorder, ✕ to remove.
@@ -36,12 +39,16 @@ For a manual screenshot instead, set **Zoom** to 150% or 200% for a sharper imag
   phone frame (the chat styles lay themselves out by screen width, so the frame has to be its own
   little screen).
 - `shared.js`: the conversation packs, names, schools, skins and colors used by both.
+- `captured.js`: the real room's Solar icons, header buttons, online and offline pills and Conversation
+  Ended panel, copied from sintachat.com.
 - `vendor/`: the chat room's stylesheets and fonts from sintachat.com. `assets/`: the images they use.
 
 ## Keeping it in step with the site
 
-`vendor/` is a copy taken on 2026-10-06. If the chat room's look changes on sintachat.com, the
-stylesheets here need copying again from the site's latest build.
+`vendor/`, `assets/` and `captured.js` are a copy taken on 2026-11-01, from a production build with a
+real chat open, including its ended screen. If the chat room's look changes on sintachat.com, they
+need copying again: the stylesheets in the order the room loads them (`room.html` lists them), and
+the fonts' class names on `<html>`, which change with each build.
 
 ---
 

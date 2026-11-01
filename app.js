@@ -68,7 +68,8 @@ function readState() {
     timer: $("timer").value.trim(), pPlus: $("pPlus").checked, pOnline: $("pOnline").checked,
     meStyle: $("meStyle").value, themStyle: $("themStyle").value,
     connected: $("xConnected").checked, divider: $("xDivider").checked, watermark: $("xWatermark").checked,
-    typing: $("xTyping").checked, loudspeaker: $("xLoudspeaker").checked, vibeCard: $("xVibeCard").checked,
+    typing: $("xTyping").checked, lsMode: $("lsMode").value, vibeCard: $("xVibeCard").checked,
+    ended: $("xEnded").checked, endedBy: $("endedBy").value, endedStars: $("endedStars").value, endedShow: $("endedShow").checked,
     lsText: $("lsText").value, draft: $("draft").value, startMinute,
     // Empty rows are skipped, so a freshly added row does not show as a blank bubble.
     messages: messages.filter((m) => m.text.trim()).map((m) => ({ mine: m.mine, text: m.text, reactions: m.reaction ? { [m.reaction]: m.count || 1 } : {} })),
@@ -100,6 +101,12 @@ function render() {
 window.addEventListener("message", (event) => {
   if (event.data && event.data.type === "room-ready") render();
   if (event.data && event.data.type === "draft") { $("draft").value = event.data.value; render() }
+  // Tapped in the preview's ended screen: the reveal and the stars, kept in step with the ribbon.
+  if (event.data && event.data.type === "ended") {
+    if ("show" in event.data) $("endedShow").checked = event.data.show;
+    if ("stars" in event.data) $("endedStars").value = String(event.data.stars);
+    render();
+  }
 });
 
 function randomize() {

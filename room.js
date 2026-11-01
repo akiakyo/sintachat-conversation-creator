@@ -4,6 +4,9 @@
 
 // ---- rendering ----------------------------------------------------------------------------
 
+// The site prints its name under every fifth message.
+const WATERMARK_EVERY = 5;
+
 /** Classes and style for one bubble, decided the way MessageRow decides them. */
 function bubbleLook(style, mine, emoji, text) {
   if (emoji) return { row: "message-system-emoji emoji-only-row", bubble: "", css: "" };
@@ -21,12 +24,37 @@ function bubbleLook(style, mine, emoji, text) {
 
 // The message bar behaves like the live one on a phone: while it is focused or has text, End and the
 // action icons fold behind a ">" so the field can grow; tapping ">" brings them back until you type.
-let lastState = null, fieldFocused = false, actionsPinned = false, redrawing = false;
+let lastState = null, fieldFocused = false, actionsPinned = false, redrawing = false, headerOpen = false;
+
+/** "04:12" as the Conversation Ended panel says it: "4 minutes 12 seconds". */
+function spokenDuration(timer) {
+  const [m, s] = String(timer || "").split(":").map(Number);
+  const total = (m || 0) * 60 + (s || 0), minutes = Math.floor(total / 60), seconds = total % 60, parts = [];
+  if (minutes) parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
+  if (seconds || !minutes) parts.push(`${seconds} second${seconds === 1 ? "" : "s"}`);
+  return parts.join(" ");
+}
+
+/** The Conversation Ended panel: the site's own markup (captured.js) with this chat's details in it. */
+function endedDock(s) {
+  const name = esc(s.pName || "your match"), stars = Number(s.endedStars) || 0;
+  const row = [1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${n === stars}" data-star="${n}" class="${n <= stars ? "lit" : ""}">${n <= stars ? ICON.starFull : ICON.starEmpty}</button>`).join("");
+  const thanks = stars ? `<small class="ended-dock-thanks" role="status">Thanks — you gave ${stars} ${stars === 1 ? "star" : "stars"}.</small>` : "";
+  const toggle = s.endedShow ? `<button type="button" class="ended-dock-toggle">${ICON.eyeOff}Hide the conversation</button>` : "";
+  return ENDED_DOCK
+    .replace("%WHO%", s.endedBy === "self" ? "You ended the chat" : `${name} ended the chat`)
+    .replace("%TALK%", spokenDuration(s.timer))
+    .replace("%STARS%", `<div class="ended-dock-stars" role="radiogroup"${stars ? ` data-rated="${stars}"` : ""}>${row}</div>`)
+    .replace("%TOGGLE%", thanks + toggle)
+    .replaceAll("%NAME%", name);
+}
 
 function render(s) {
   lastState = s;
   const collapsed = (fieldFocused || !!(s.draft || "").trim()) && !actionsPinned;
+  const ended = !!s.ended;
   document.documentElement.dataset.theme = s.theme;
+  document.documentElement.classList.toggle("live-chat", !ended);
 
   const messages = s.messages || [];
   const meColor = s.meStyle.startsWith("color:") ? s.meStyle.slice(6) : "";
@@ -36,13 +64,14 @@ function render(s) {
   const times = messages.map((m, i) => { if (i) minute += ((i * 7919 + s.startMinute * 31) % 100) < 55 ? 0 : 1; return minute });
 
   const rows = [];
-  if (s.connected) rows.push(`<div class="connected-note">You are now connected with ${esc(s.pName || "your match")}.</div>`);
+  const connected = s.connected ? `<div class="connected-note">You are now connected with ${esc(s.pName || "your match")}.</div>` : "";
   messages.forEach((m, i) => {
-    if (i === 0 && s.divider) rows.push(`<div class="imessage-date-divider" aria-hidden="true">${fmtTime(times[0])}</div>`);
-    if (s.vibeCard && i === Math.min(2, messages.length - 1) && i > 0) {
+    // The same-vibe line opens the thread, before the first time divider, as it does when two people match.
+    if (i === 0 && s.vibeCard) {
       const line = `You're both ${[s.pVibe, s.pInterests.length ? `Into ${s.pInterests.slice(0, 2).join(", ")}` : ""].filter(Boolean).join(" & ")}`;
       rows.push(`<div class="game-row game-row-invite game-row-vibe" role="status"><p class="game-row-vibe-line"><i class="game-row-mark" aria-hidden="true">✨</i><b>${esc(line)}</b></p></div>`);
     }
+    if (i === 0 && s.divider) rows.push(`<div class="imessage-date-divider" aria-hidden="true">${fmtTime(times[0])}</div>`);
     const prev = messages[i - 1], next = messages[i + 1];
     const groupedBefore = !!prev && prev.mine === m.mine && times[i - 1] === times[i];
     const groupedAfter = !!next && next.mine === m.mine && times[i + 1] === times[i];
@@ -58,13 +87,15 @@ function render(s) {
       <div class="bubble-wrap"><div class="bubble-cluster"><div class="message-surface">${body}
         ${reactions.length ? `<div class="reaction-summary"><div class="reaction-pill">${reactions.slice(0, 3).map(([e]) => `<i class="reaction-emoji">${e}</i>`).join("")}${total > reactions.length ? `<b class="reaction-count">${total}</b>` : ""}</div></div>` : ""}
       </div>
-      ${!groupedAfter ? `<div class="message-meta"><span>${fmtTime(times[i])}</span>${m.mine ? "<small>Delivered</small>" : ""}</div>` : ""}
-      ${last && s.watermark ? `<span class="message-watermark" aria-hidden="true">SintaChat.com</span>` : ""}
+      ${!groupedAfter ? `<div class="message-meta"><span>${fmtTime(times[i])}</span>${m.mine ? `<small class="message-status is-seen">Seen</small>` : ""}</div>` : ""}
+      ${i % WATERMARK_EVERY === 0 && s.watermark ? `<span class="message-watermark" aria-hidden="true">SintaChat.com</span>` : ""}
       </div></div></div>`);
   });
-  if (s.typing) rows.push(`<div class="typing"><i></i><i></i><i></i><span>typing</span></div>`);
+  if (s.typing && !ended) rows.push(`<div class="typing"><i></i><i></i><i></i><span>typing</span></div>`);
 
-  const plusChip = s.pPlus ? `<span class="wall-plus-chip chat-identity-badge id-badge">${lucide("gem", 12, 2.4)}<b>Plus</b></span>` : "";
+  const plusChip = s.pPlus ? `<span class="id-mark id-mark-plus id-badge" role="img" aria-label="SintaChat Plus">${ICON.crownStar}</span>` : "";
+  const presence = ended ? PRESENCE_OFFLINE : s.pOnline ? PRESENCE_ONLINE
+    : `<span class="partner-presence is-idle" role="status">${ICON.moon}<i class="presence-label">Away</i></span>`;
   const meta = [`<span class="partner-campus">${esc(s.pCampus || "Campus hidden")}</span>`,
     s.pVibe ? `<span class="partner-detail">Vibe: ${esc(s.pVibe)}</span>` : "",
     s.pInterests.length ? `<span class="partner-detail">Interests: ${s.pInterests.map(esc).join(" • ")}</span>` : ""].join("");
@@ -74,45 +105,42 @@ function render(s) {
   redrawing = true;
   const typing = document.activeElement && document.activeElement.id === "composerInput" ? document.activeElement : null;
   $("room").innerHTML = `
-  <section class="conversation-shell ${meColor ? "has-room-tint" : ""}"${meColor ? ` style="--chat-room-tint:${meColor}"` : ""}>
+  <section class="conversation-shell ${meColor ? "has-room-tint" : ""} ${ended ? "conversation-is-ended" : ""} ${ended && s.endedShow ? "conversation-history-open" : ""}"${meColor ? ` style="--chat-room-tint:${meColor}"` : ""}>
     <div class="chat-timeline"><div class="chat-timeline-content">
-      <header class="partner-bar legacy-partner-bar">
+      <header class="partner-bar legacy-partner-bar ${ended ? "has-chat-back" : ""} ${headerOpen && !ended ? "is-actions-open" : ""}">
+        ${ended ? `<button type="button" class="chat-home-button">${ICON.back}</button>` : ""}
         <div class="legacy-avatar" aria-hidden="true"><img src="assets/user-profile.png" alt=""></div>
         <div class="partner-copy legacy-partner-copy">
           <small>CHATTING WITH</small>
-          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${plusChip}<i class="partner-online-dot ${s.pOnline ? "" : "idle"}"></i></div>
+          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${plusChip}${presence}</div>
           <div class="partner-meta">${meta}</div>
         </div>
         <div class="chat-time">${esc(s.timer || "04:12")}</div>
-        <div class="chat-header-actions">
-          <button type="button" class="chat-history-button">${lucide("userPlus", 17)}</button>
-          <button type="button" class="chat-block-button">${lucide("ban", 17)}</button>
-          <button type="button" class="chat-gift-button">${lucide("gift", 17)}</button>
-          <button type="button" class="chat-plus-button">${lucide("gem", 18)}</button>
-          <div class="more-wrap"><button class="more-button" type="button">${lucide("ellipsis", 20, 2.4)}</button></div>
-        </div>
+        ${ended ? HEADER_ENDED : headerOpen ? HEADER_LIVE.replace(" is-folded", "") : HEADER_LIVE}
       </header>
-      ${s.loudspeaker ? `<div class="ls-bar is-live" role="status"><span class="ls-bar-icon" aria-hidden="true">${lucide("megaphone", 16)}</span><p><b>Loudspeaker</b>${esc(s.lsText)}</p></div>` : ""}
-      <div class="messages"><div class="message-flow">${rows.join("")}</div></div>
+      ${ended || s.lsMode === "hidden" ? "" : s.lsMode === "live"
+        ? `<div class="ls-bar is-live" role="status"><span class="ls-bar-icon" aria-hidden="true">${ICON.loudspeaker}</span><p><b>Loudspeaker</b>${esc(s.lsText)}</p></div>`
+        : `<div class="ls-bar"><span class="ls-bar-icon" aria-hidden="true">${ICON.loudspeaker}</span><p><b>Loudspeaker</b>Say something to everyone in chat.</p><button type="button">Book</button></div>`}
+      <div class="messages">${connected}<div class="message-flow ${ended ? "ended-message-history" : ""}">${rows.join("")}</div>${ended && !s.endedShow ? `<button type="button" class="ended-reveal-cta"><span class="ended-reveal-pill">${ICON.eye}Tap to see the conversation</span></button>` : ""}</div>
     </div></div>
     <div class="chat-bottom-controls">
-      <form class="composer composer-layout" onsubmit="return false">
+      ${ended ? endedDock(s) : `<form class="composer composer-layout" onsubmit="return false">
         <div class="tool-wrap composer-actions ${collapsed ? "is-collapsed" : ""}">
-          <button type="button" class="composer-actions-toggle" aria-label="Show more actions" tabindex="${collapsed ? 0 : -1}">${lucide("chevronRight", 24, 2.4)}</button>
+          <button type="button" class="composer-actions-toggle" aria-label="Show more actions" tabindex="${collapsed ? 0 : -1}">${ICON.chevron}</button>
           <div class="composer-actions-row"${collapsed ? " inert" : ""}>
             <button type="button" class="composer-end-button">End</button>
             <i class="composer-actions-divider" aria-hidden="true"></i>
-            <button type="button" class="composer-action-icon">${GAME_ICON}</button>
-            <button type="button" class="composer-action-icon">${lucide("imagePlus", 24, 2)}</button>
-            <button type="button" class="composer-action-icon composer-voice-tool">${VOICE_ICON}</button>
+            <button type="button" class="composer-action-icon">${ICON.games}</button>
+            <button type="button" class="composer-action-icon">${ICON.photo}</button>
+            <button type="button" class="composer-action-icon composer-voice-tool">${ICON.voice}</button>
           </div>
         </div>
         <div class="composer-field">
           <input id="composerInput" value="${esc(s.draft)}" placeholder="Say hi!" autocomplete="off" enterkeyhint="done">
-          <div class="tool-wrap composer-plus-wrap"><div class="composer-inline-tools"><button type="button" class="composer-inline-icon">${EMOJI_ICON}</button></div></div>
+          <div class="tool-wrap composer-plus-wrap"><div class="composer-inline-tools"><button type="button" class="composer-inline-icon">${ICON.emoji}</button></div></div>
         </div>
-        ${s.draft.trim() ? `<button type="button" class="composer-send-button">${lucide("send", 17, 2.1)}</button>` : ""}
-      </form>
+        ${s.draft.trim() ? `<button type="button" class="composer-send-button">${ICON.send}</button>` : ""}
+      </form>`}
     </div>
   </section>`;
   redrawing = false;
@@ -130,6 +158,17 @@ function render(s) {
 
 
 window.addEventListener("message", (event) => { if (event.data && event.data.type === "render") render(event.data.state) });
+
+// These work as they do on the site: the header's arrow unfolds its buttons, and the ended screen
+// reveals the conversation and takes a rating. The panel keeps the last two, so the ribbon stays in step.
+document.addEventListener("click", (event) => {
+  const on = (selector) => event.target.closest && event.target.closest(selector);
+  if (on(".header-fold-toggle")) { headerOpen = !headerOpen; lastState && render(lastState) }
+  if (on(".ended-reveal-cta")) parent.postMessage({ type: "ended", show: true }, "*");
+  if (on(".ended-dock-toggle")) parent.postMessage({ type: "ended", show: false }, "*");
+  const star = on("[data-star]");
+  if (star) parent.postMessage({ type: "ended", stars: Number(star.dataset.star) }, "*");
+});
 parent.postMessage({ type: "room-ready" }, "*");
 
 // Typing in the message bar: write only, nothing is sent. The panel keeps the text (Extras ->
