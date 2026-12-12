@@ -2,7 +2,8 @@
 
 A frontend-only tool for making chat screenshots for SintaChat's social media posts. It looks
 like the real chat room because it uses the real chat room's styles, copied from sintachat.com.
-There is no backend: nothing is sent anywhere.
+There is no backend. The only outside requests are Spotify's public song info, when you paste a song link,
+and the pictures you paste links to.
 
 Live at **https://conversation.sintachat.com**.
 
