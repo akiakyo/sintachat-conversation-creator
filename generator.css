@@ -219,3 +219,22 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
 .gen-pane-in>:nth-child(4){animation-delay:.15s}
 .gen-pane-in>:nth-child(n+5){animation-delay:.2s}
 @media (prefers-reduced-motion:reduce){.gen-tab-ink,.gen-tabs button svg{transition:none}.gen-pane-in>*{animation:none}}
+
+/* Keyboard shortcuts: the button under the panel (computers only) and the list it opens. */
+.gen-credit{display:grid;justify-items:center;gap:6px}
+.gen-keysbtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.gen-keysbtn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media (hover:none){.gen-keysbtn{display:none}}
+.gen-keys{width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:20px 24px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);font-family:var(--font-dm-sans),Inter,system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.gen-keys::backdrop{background:rgba(10,4,6,.45)}
+.gen-keys[open]{animation:gen-in .3s cubic-bezier(.22,1,.36,1) both}
+.gen-keys h2{margin:0;font-size:1.15rem}
+.gen-keys-note{margin:4px 0 14px;color:var(--muted);font-size:.82rem}
+.gen-keys h3{margin:10px 0 4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.gen-keys dl{display:grid;gap:2px;margin:0}
+.gen-keys dl>div{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.gen-keys dt{font-size:.8rem;color:var(--muted)}
+.gen-keys dd{margin:0;font-size:.86rem}
+.gen-keys kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,var(--paper));color:var(--ink);font:inherit;font-size:.74rem;font-weight:700}
+.gen-keys form{display:flex;justify-content:center;margin-top:12px}
+.gen-keys-close{min-width:120px;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--brand);color:#fff;font:inherit;font-weight:800;cursor:pointer}

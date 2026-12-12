@@ -135,6 +135,7 @@
     </div>
     <footer class="gen-credit">
       <p>Made with ☕ &amp; ❤️ by <b>@akiakyo</b></p>
+      <button type="button" class="gen-keysbtn" id="keysOpen" aria-keyshortcuts="Shift+/"><i data-icon="keyboard"></i>Keyboard Shortcuts</button>
     </footer>
   </header>
 
@@ -145,6 +146,33 @@
     </div>
   </main>
 </div>
+<!-- The keyboard shortcuts, opened with ? or the button under the panel (aky, 2026-12-12). -->
+<dialog class="gen-keys" id="keys" aria-labelledby="keysTitle">
+  <h2 id="keysTitle">Keyboard Shortcuts</h2>
+  <p class="gen-keys-note">They work when you're not typing in a box, except the ones marked "anytime".</p>
+  <section><h3>Anywhere</h3><dl>
+    <div><dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>Switch tabs: Conversation, Partner, Bubbles, Extras, Look</dd></div>
+    <div><dt><kbd>/</kbd> or <kbd>N</kbd></dt><dd>Write a new message</dd></div>
+    <div><dt><kbd>P</kbd> / <kbd>Y</kbd></dt><dd>New messages come from Partner / You</dd></div>
+    <div><dt><kbd>I</kbd> / <kbd>S</kbd></dt><dd>Add a photo / a song</dd></div>
+    <div><dt><kbd>T</kbd></dt><dd>Switch dark and light</dd></div>
+    <div><dt><kbd>H</kbd></dt><dd>Hide the tools for a screenshot (<kbd>Esc</kbd> brings them back)</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Download image, anytime</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+  </dl></section>
+  <section><h3>Messages</h3><dl>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Pick the message above or below</dd></div>
+    <div><dt><kbd>Enter</kbd></dt><dd>Edit the picked message</dd></div>
+    <div><dt><kbd>W</kbd></dt><dd>Switch who sends it</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>Reaction</dd></div>
+    <div><dt><kbd>E</kbd></dt><dd>Reply to an earlier message</dd></div>
+    <div><dt><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move it up or down, anytime</dd></div>
+    <div><dt><kbd>Delete</kbd></dt><dd>Remove it</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Put the tools away</dd></div>
+    <div><dt><kbd>↑</kbd> in an empty box</dt><dd>Edit your last message</dd></div>
+  </dl></section>
+  <form method="dialog"><button class="gen-keys-close">Close</button></form>
+</dialog>
 <script src="shared.js"></script>
 <script src="app.js"></script>
 </body>

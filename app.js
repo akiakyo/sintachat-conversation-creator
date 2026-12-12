@@ -102,8 +102,13 @@ function select(i, focusText = true) {
   replying = false;
   renderList();
   if (!focusText) return;
+  editBubble(i);
+}
+/** Puts the cursor at the end of bubble i's text, or in its link field for a song or photo. */
+function editBubble(i) {
   const el = $("msgList").querySelector(`.gen-bub[data-i="${i}"]`);
-  if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r) }
+  if (!el) { $("msgList").querySelector(".gen-song-link, .gen-img-link")?.focus(); return }
+  el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
 }
 
 $("msgList").addEventListener("focusin", (event) => {
@@ -420,6 +425,66 @@ $("hide").addEventListener("click", () => { $("panel").hidden = true; $("show").
 $("show").addEventListener("click", () => { $("panel").hidden = false; $("show").hidden = true; document.body.classList.remove("gen-clean"); render() });
 window.addEventListener("resize", () => { if ($("zoom").value === "fit") render() });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("panel").hidden) $("show").click() });
+
+// ---- keyboard shortcuts (aky, 2026-12-12) ---------------------------------------------------
+//
+// Single keys only act when focus is not in a text box, so typing is never hijacked. Ctrl+S and
+// Alt+Up/Down work anytime. The full list is the dialog in index.html (? or the panel's button).
+const isTyping = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+function showTab(name) { document.querySelector(`.gen-tabs [data-tab="${name}"]`)?.click() }
+function moveSelected(d) {
+  const i = selected, j = i + d;
+  if (i < 0 || j < 0 || j >= messages.length) return;
+  const editing = document.activeElement?.classList.contains("gen-bub");
+  [messages[i], messages[j]] = [messages[j], messages[i]];
+  selected = j;
+  renderList();
+  render();
+  if (editing) editBubble(j);
+}
+$("keysOpen").addEventListener("click", () => $("keys").showModal());
+$("compose").addEventListener("keydown", (e) => {
+  // Up in an empty box picks your last message to edit, like most chat apps.
+  if (e.key === "ArrowUp" && !$("compose").value && messages.length) {
+    e.preventDefault();
+    const last = messages.map((m) => m.mine).lastIndexOf(true);
+    select(last >= 0 ? last : messages.length - 1);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || $("keys").open) return;
+  const k = e.key;
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === "s") { e.preventDefault(); download(); return }
+  if (e.altKey && !e.ctrlKey && !e.metaKey && (k === "ArrowUp" || k === "ArrowDown") && selected >= 0) { e.preventDefault(); moveSelected(k === "ArrowUp" ? -1 : 1); return }
+  if (isTyping(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey || $("panel").hidden) return;
+  const tool = (act) => $("msgList").querySelector(`.gen-tools [data-act="${act}"]`)?.click();
+  const key = k.length === 1 ? k.toLowerCase() : k;
+  const run = {
+    "?": () => $("keys").showModal(),
+    "/": () => { showTab("convo"); $("compose").focus() },
+    n: () => { showTab("convo"); $("compose").focus() },
+    1: () => showTab("convo"), 2: () => showTab("partner"), 3: () => showTab("bubbles"), 4: () => showTab("extras"), 5: () => showTab("look"),
+    p: () => { showTab("convo"); setComposeWho(false) },
+    y: () => { showTab("convo"); setComposeWho(true) },
+    i: () => { showTab("convo"); addMessage("image") },
+    s: () => { showTab("convo"); addMessage("song") },
+    t: () => { $("theme").value = $("theme").value === "dark" ? "light" : "dark"; render() },
+    h: () => $("hide").click(),
+    ArrowUp: () => { if (messages.length) select(selected < 0 ? messages.length - 1 : Math.max(0, selected - 1), false) },
+    ArrowDown: () => { if (messages.length && selected >= 0) select(Math.min(messages.length - 1, selected + 1), false) },
+    Escape: () => { if (selected >= 0) { selected = -1; picking = false; replying = false; renderList() } },
+  }[key] || (selected >= 0 && {
+    Enter: () => editBubble(selected),
+    w: () => tool("who"),
+    r: () => tool("react"),
+    e: () => tool("reply"),
+    Delete: () => tool("del"),
+    Backspace: () => tool("del"),
+  }[key]);
+  if (!run) return;
+  e.preventDefault();
+  run();
+});
 
 // Tabs: one pane of fields at a time. The underline glides to the chosen tab, and the new pane
 // fades in from a soft blur, coming from the side of the tab you moved to, its groups one by one.
