@@ -428,9 +428,11 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("panel
 
 // ---- keyboard shortcuts (aky, 2026-12-12) ---------------------------------------------------
 //
-// Single keys only act when focus is not in a text box, so typing is never hijacked. Ctrl+S and
-// Alt+Up/Down work anytime. The full list is the dialog in index.html (? or the panel's button).
-const isTyping = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+// Every shortcut is Ctrl (⌘ on a Mac) or Ctrl+Shift with a key, so they work even while typing
+// and never take a plain letter. Keys the browser keeps for itself (new or closed tabs and windows)
+// and the text editing ones (copy, paste, undo, select) are left alone. Keys are read by their
+// place on the keyboard (event.code), so Shift and the keyboard layout don't change them.
+// The full list is the dialog in index.html (Ctrl+/ or the Shortcuts button at the bottom right).
 function showTab(name) { document.querySelector(`.gen-tabs [data-tab="${name}"]`)?.click() }
 function moveSelected(d) {
   const i = selected, j = i + d;
@@ -443,44 +445,35 @@ function moveSelected(d) {
   if (editing) editBubble(j);
 }
 $("keysOpen").addEventListener("click", () => $("keys").showModal());
-$("compose").addEventListener("keydown", (e) => {
-  // Up in an empty box picks your last message to edit, like most chat apps.
-  if (e.key === "ArrowUp" && !$("compose").value && messages.length) {
-    e.preventDefault();
-    const last = messages.map((m) => m.mine).lastIndexOf(true);
-    select(last >= 0 ? last : messages.length - 1);
-  }
-});
 document.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || $("keys").open) return;
-  const k = e.key;
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === "s") { e.preventDefault(); download(); return }
-  if (e.altKey && !e.ctrlKey && !e.metaKey && (k === "ArrowUp" || k === "ArrowDown") && selected >= 0) { e.preventDefault(); moveSelected(k === "ArrowUp" ? -1 : 1); return }
-  if (isTyping(document.activeElement) || e.ctrlKey || e.metaKey || e.altKey || $("panel").hidden) return;
+  if (e.key === "Escape" && selected >= 0 && !e.target.closest?.("#msgList")) { selected = -1; picking = false; replying = false; renderList(); return }
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (!ctrl || e.altKey) return;
   const tool = (act) => $("msgList").querySelector(`.gen-tools [data-act="${act}"]`)?.click();
-  const key = k.length === 1 ? k.toLowerCase() : k;
-  const run = {
-    "?": () => $("keys").showModal(),
-    "/": () => { showTab("convo"); $("compose").focus() },
-    n: () => { showTab("convo"); $("compose").focus() },
-    1: () => showTab("convo"), 2: () => showTab("partner"), 3: () => showTab("bubbles"), 4: () => showTab("extras"), 5: () => showTab("look"),
-    p: () => { showTab("convo"); setComposeWho(false) },
-    y: () => { showTab("convo"); setComposeWho(true) },
-    i: () => { showTab("convo"); addMessage("image") },
-    s: () => { showTab("convo"); addMessage("song") },
-    t: () => { $("theme").value = $("theme").value === "dark" ? "light" : "dark"; render() },
-    h: () => $("hide").click(),
-    ArrowUp: () => { if (messages.length) select(selected < 0 ? messages.length - 1 : Math.max(0, selected - 1), false) },
-    ArrowDown: () => { if (messages.length && selected >= 0) select(Math.min(messages.length - 1, selected + 1), false) },
-    Escape: () => { if (selected >= 0) { selected = -1; picking = false; replying = false; renderList() } },
-  }[key] || (selected >= 0 && {
-    Enter: () => editBubble(selected),
-    w: () => tool("who"),
-    r: () => tool("react"),
-    e: () => tool("reply"),
-    Delete: () => tool("del"),
-    Backspace: () => tool("del"),
-  }[key]);
+  const convo = () => showTab("convo");
+  const plain = {
+    KeyS: () => download(),
+    Slash: () => $("keys").showModal(),
+    KeyK: () => { convo(); $("compose").focus() },
+    ArrowUp: () => { convo(); if (messages.length) select(selected < 0 ? messages.length - 1 : Math.max(0, selected - 1), false) },
+    ArrowDown: () => { convo(); if (messages.length && selected >= 0) select(Math.min(messages.length - 1, selected + 1), false) },
+    KeyE: () => { if (selected >= 0) editBubble(selected) },
+    Quote: () => { if (selected >= 0) tool("reply") },
+  };
+  const shifted = {
+    Digit1: () => showTab("convo"), Digit2: () => showTab("partner"), Digit3: () => showTab("bubbles"), Digit4: () => showTab("extras"), Digit5: () => showTab("look"),
+    KeyP: () => { convo(); if (selected >= 0) tool("who"); else setComposeWho(!composeMine) },
+    KeyF: () => { convo(); addMessage("image") },
+    KeyM: () => { convo(); addMessage("song") },
+    KeyL: () => { $("theme").value = $("theme").value === "dark" ? "light" : "dark"; render() },
+    KeyH: () => $("hide").click(),
+    ArrowUp: () => moveSelected(-1),
+    ArrowDown: () => moveSelected(1),
+    KeyE: () => { if (selected >= 0) tool("react") },
+    Backspace: () => { if (selected >= 0) tool("del") },
+  };
+  const run = (e.shiftKey ? shifted : plain)[e.code];
   if (!run) return;
   e.preventDefault();
   run();

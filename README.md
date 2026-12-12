@@ -15,9 +15,10 @@ There is no backend: nothing is sent anywhere.
      remove). The picture button adds a photo: paste a direct link to an image. The music button adds a
      song: paste a Spotify song link, the title and cover come from it, type the artist. The preview
      shows the chat's song card, never the link.
-   - **Keyboard shortcuts**: press `?` (or the button under the panel) for the list. Single keys work
-     when you are not typing in a box: 1 to 5 switch tabs, / writes a message, arrows pick a message,
-     W, R, E and Delete act on it; Ctrl+S downloads and Alt+Up/Down moves a message anytime.
+   - **Keyboard shortcuts**: press Ctrl+/ (or the Shortcuts button at the bottom right) for the list.
+     Every shortcut is Ctrl+key or Ctrl+Shift+key, so they work even while typing: Ctrl+Shift+1 to 5
+     switch tabs, Ctrl+K writes a message, Ctrl+Up/Down picks one, Ctrl+Shift+Up/Down moves it,
+     Ctrl+S downloads. On a Mac, Cmd works for Ctrl.
    - **Look**: dark or light theme, frame size (phone, story 9:16, post 4:5, square), and zoom.
      "Fit to screen" (the default) shrinks the phone to fit the window.
    - **Partner (header)**: nickname, school, vibe, interests, chat timer, Plus mark, and Online or Away.
