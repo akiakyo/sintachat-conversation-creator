@@ -421,8 +421,37 @@ $("show").addEventListener("click", () => { $("panel").hidden = false; $("show")
 window.addEventListener("resize", () => { if ($("zoom").value === "fit") render() });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("panel").hidden) $("show").click() });
 
-// Ribbon tabs: one pane of fields at a time, like Word's ribbon.
-document.querySelectorAll(".gen-tabs [data-tab]").forEach((tab) => tab.addEventListener("click", () => {
-  document.querySelectorAll(".gen-tabs [data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-  document.querySelectorAll(".gen-pane").forEach((pane) => { pane.hidden = pane.dataset.pane !== tab.dataset.tab });
+// Tabs: one pane of fields at a time. The underline glides to the chosen tab, and the new pane
+// fades in from a soft blur, coming from the side of the tab you moved to, its groups one by one.
+const tabs = [...document.querySelectorAll(".gen-tabs [data-tab]")];
+const ink = document.createElement("span");
+ink.className = "gen-tab-ink";
+ink.setAttribute("aria-hidden", "true");
+document.querySelector(".gen-tabs").append(ink);
+function placeInk(instant) {
+  const tab = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+  if (!tab) return;
+  if (instant) ink.style.transition = "none";
+  ink.style.width = tab.offsetWidth * 0.6 + "px";
+  ink.style.transform = `translateX(${tab.offsetLeft + tab.offsetWidth * 0.2}px)`;
+  if (instant) { ink.offsetWidth; ink.style.transition = "" }
+}
+tabs.forEach((tab) => tab.addEventListener("click", () => {
+  const from = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+  const to = tabs.indexOf(tab);
+  if (from === to) return;
+  tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+  placeInk(false);
+  document.querySelectorAll(".gen-pane").forEach((pane) => {
+    pane.hidden = pane.dataset.pane !== tab.dataset.tab;
+    if (pane.hidden) return;
+    pane.style.setProperty("--dx", to > from ? "18px" : "-18px");
+    pane.classList.remove("gen-pane-in");
+    pane.offsetWidth;
+    pane.classList.add("gen-pane-in");
+  });
+  document.querySelector(".gen-ribbon").scrollTop = 0;
 }));
+placeInk(true);
+window.addEventListener("resize", () => placeInk(true));
+document.fonts?.ready.then(() => placeInk(true));

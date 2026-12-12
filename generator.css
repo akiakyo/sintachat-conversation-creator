@@ -203,3 +203,19 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
 .gen-chip:active,.gen-tools button:active,.gen-picker button:active,.gen-round:active,.gen-whoseg button:active{transform:scale(.92)}
 .gen-tools button,.gen-picker button,.gen-round,.gen-whoseg button{transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .18s ease,color .18s ease}
 @media (prefers-reduced-motion:reduce){.gen-in,.gen-out{animation:none}.gen-bub,.gen-songbub,.gen-imgbub,.gen-chip,.gen-tools button,.gen-picker button,.gen-round,.gen-whoseg button{transition:none}}
+
+/* Switching tabs: a gliding underline, and the new pane's groups blur in one after another from
+   the side you moved toward (--dx, set in app.js). */
+.gen-tabs{position:relative}
+.gen-tabs button[aria-selected="true"]::after{content:none}
+.gen-tab-ink{position:absolute;left:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--brand);pointer-events:none;transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
+.gen-tabs button{transition:color .2s ease,background-color .2s ease}
+.gen-tabs button svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.gen-tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)}
+@keyframes gen-pane-in{from{opacity:0;filter:blur(8px);transform:translateX(var(--dx,0))}to{opacity:1;filter:none;transform:none}}
+.gen-pane-in>*{animation:gen-pane-in .42s cubic-bezier(.22,1,.36,1) both}
+.gen-pane-in>:nth-child(2){animation-delay:.05s}
+.gen-pane-in>:nth-child(3){animation-delay:.1s}
+.gen-pane-in>:nth-child(4){animation-delay:.15s}
+.gen-pane-in>:nth-child(n+5){animation-delay:.2s}
+@media (prefers-reduced-motion:reduce){.gen-tab-ink,.gen-tabs button svg{transition:none}.gen-pane-in>*{animation:none}}
