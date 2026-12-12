@@ -11,7 +11,8 @@ There is no backend: nothing is sent anywhere.
    tab (Conversation, Partner, Bubbles, Extras, Look) and type straight into its fields:
    - **Conversation**: the messages as a chat thread. Pick Partner or You in the bar at the bottom,
      type, and press Enter or +. Type straight into any bubble to change it; tap it for its tools
-     (switch who sends it, reaction and how many, move up or down, remove). The music button adds a
+     (switch who sends it, reaction and how many, reply to an earlier message, move up or down,
+     remove). The picture button adds a photo: paste a direct link to an image. The music button adds a
      song: paste a Spotify song link, the title and cover come from it, type the artist. The preview
      shows the chat's song card, never the link.
    - **Look**: dark or light theme, frame size (phone, story 9:16, post 4:5, square), and zoom.

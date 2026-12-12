@@ -78,7 +78,7 @@ function render(s) {
     const prev = messages[i - 1], next = messages[i + 1];
     const groupedBefore = !!prev && prev.mine === m.mine && times[i - 1] === times[i];
     const groupedAfter = !!next && next.mine === m.mine && times[i + 1] === times[i];
-    const emoji = !m.song && isEmojiOnly(m.text);
+    const emoji = !m.song && !m.image && isEmojiOnly(m.text);
     const look = bubbleLook(m.mine ? s.meStyle : s.themStyle, m.mine, emoji, m.text);
     const reactions = Object.entries(m.reactions);
     const total = reactions.reduce((sum, [, n]) => sum + n, 0);
@@ -92,11 +92,16 @@ function render(s) {
         <span class="song-share-meta"><b>${esc(m.song.title)}</b><small>${esc(m.song.artist)}</small></span>
         <span class="song-share-progress" aria-hidden="true"><i style="width:0%"></i></span>
       </button><div class="song-share-engine" aria-hidden="true"></div></div>` : "";
-    const body = song ? `<div class="bubble bubble-song">${song}</div>` : emoji
+    // A photo is the chat's photo frame (ChatPhoto, shown and finished loading) in a photo bubble.
+    const photo = m.image ? `<button type="button" class="chat-photo-open chat-photo-revealed" aria-label="Open photo"><div class="refine-frame" role="img" aria-label="Sent" data-status="complete" style="--rf-w:260px;--rf-aspect:${m.image.aspect} / 1;--rf-radius:18px;--rf-stage:380ms;--rf-blur:0px;--rf-sat:1;--rf-scale:1;--rf-opacity:1"><div class="refine-frame__media" aria-hidden="true"><div class="refine-frame__print"><img src="${esc(m.image.src)}" alt="Photo sent in this chat" draggable="false"></div><canvas class="refine-frame__mosaic"></canvas></div><div class="refine-frame__sweep" aria-hidden="true"></div></div></button>` : "";
+    // A reply shows the line and the quoted message above the bubble, as MessageRow does.
+    const replyLabel = m.replyTo ? (m.mine ? (m.replyTo.mine ? "You replied to yourself" : "You replied") : (m.replyTo.mine ? `${esc(s.pName || "Anonymous Isko")} replied` : `${esc(s.pName || "Anonymous Isko")} replied to themselves`)) : "";
+    const reply = m.replyTo ? `<i class="reply-thread-rail" aria-hidden="true"></i><div class="reply-thread"><span class="reply-thread-label">${replyLabel}</span><button type="button" class="reply-thread-quote">${esc(m.replyTo.text)}</button></div>` : "";
+    const body = photo ? `<div class="bubble bubble-photo">${photo}</div>` : song ? `<div class="bubble bubble-song">${song}</div>` : emoji
       ? `<div class="emoji-message-hitbox"><span class="imessage-emoji-only ${m.mine ? "mine" : "theirs"}">${esc(m.text)}</span></div>`
       : `<div class="bubble ${look.bubble}"${look.css ? ` style="${look.css}"` : ""}><div class="imessage-content"><span class="imessage-text"><span class="mk-p"><span>${esc(m.text)}</span></span></span></div>${look.art || ""}</div>`;
-    rows.push(`<div class="message-row ${m.mine ? "mine" : "theirs"} ${song ? "" : look.row} ${groupedBefore ? "grouped-before" : ""} ${groupedAfter ? "grouped-after" : ""} ${reactions.length ? "has-reactions" : ""} is-settled">
-      <div class="bubble-wrap"><div class="bubble-cluster"><div class="message-surface">${body}
+    rows.push(`<div class="message-row ${m.mine ? "mine" : "theirs"} ${song || photo ? "" : look.row} ${groupedBefore ? "grouped-before" : ""} ${groupedAfter ? "grouped-after" : ""} ${reactions.length ? "has-reactions" : ""} is-settled">
+      <div class="bubble-wrap"><div class="bubble-cluster${reply ? " has-reply-thread" : ""}">${reply}<div class="message-surface">${body}
         ${reactions.length ? `<div class="reaction-summary"><div class="reaction-pill">${reactions.slice(0, 3).map(([e]) => `<i class="reaction-emoji">${e}</i>`).join("")}${total > reactions.length ? `<b class="reaction-count">${total}</b>` : ""}</div></div>` : ""}
       </div>
       ${!groupedAfter ? `<div class="message-meta"><span>${fmtTime(times[i])}</span>${m.mine ? `<small class="message-status is-seen">Seen</small>` : ""}</div>` : ""}

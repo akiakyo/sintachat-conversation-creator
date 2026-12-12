@@ -7,11 +7,14 @@
 // one to get its tools (who sends it, reaction, move, remove). The bar at the bottom adds the next
 // one, or a song from a Spotify link.
 
-/** { mine, text, reaction ("" or an emoji), count } -- one per bubble. A song also has
- *  song: { link, title, artist, art, state, id }, filled from the pasted Spotify link. */
+/** { mine, text, reaction ("" or an emoji), count, replyTo } -- one per bubble. replyTo is the
+ *  earlier message it answers (the object itself, so moving rows keeps it), or null. A song also has
+ *  song: { link, title, artist, art, state, id }, filled from the pasted Spotify link; a photo has
+ *  image: { link, ok, w, h, state }, from a pasted picture link. */
 let messages = [];
 let selected = -1;
 let picking = false;
+let replying = false;
 let composeMine = false;
 
 function bubbleHtml(m, i) {
@@ -21,21 +24,32 @@ function bubbleHtml(m, i) {
       ${s.art ? `<img src="${esc(s.art)}" alt="">` : `<span class="gen-cover" aria-hidden="true">${lucide("music", 18, 2.2)}</span>`}
       <span><b>${esc(s.title || "Paste a Spotify link")}</b><small>${esc(s.artist || "Artist")}</small></span></button>`;
   }
+  if (m.image) {
+    const im = m.image;
+    return `<button type="button" class="gen-imgbub" data-i="${i}" aria-label="Photo">
+      ${im.ok ? `<img src="${esc(im.link)}" alt="">` : `<span class="gen-imgph">${lucide("image", 22, 2)}<small>Paste a picture link</small></span>`}</button>`;
+  }
   return `<span class="gen-bub" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${m.mine ? "Your message" : "Partner's message"}" data-i="${i}" data-placeholder="${m.mine ? "Your message" : "Partner's message"}">${esc(m.text)}</span>`;
 }
 
+/** A message in a few words: its text, or what it is. Used for reply quotes. */
+const labelOf = (m) => m.song ? `Song: ${m.song.title || "untitled"}` : m.image ? "Photo" : m.text.trim() || "(empty message)";
+
 function renderList() {
+  messages.forEach((m) => { if (m.replyTo && !messages.includes(m.replyTo)) m.replyTo = null });
   const list = $("msgList");
   if (!messages.length) { list.innerHTML = `<li class="gen-empty">No messages yet. Type one below.</li>`; return }
   list.innerHTML = messages.map((m, i) => {
     const sel = i === selected;
     const s = m.song;
     return `<li class="gen-row ${m.mine ? "is-me" : "is-them"}${sel ? " is-sel" : ""}">
+      ${m.replyTo ? `<span class="gen-quote">${lucide("reply", 13, 2.2)}<span>${esc(labelOf(m.replyTo))}</span></span>` : ""}
       ${bubbleHtml(m, i)}
       ${m.reaction ? `<button type="button" class="gen-chip" data-act="react" data-i="${i}" title="Change the reaction">${m.reaction}<small>×${m.count}</small></button>` : ""}
       ${sel ? `<div class="gen-tools" role="toolbar" aria-label="Message tools">
         <button type="button" class="gen-tool-who" data-act="who" data-i="${i}" title="Switch who sends it">${m.mine ? "You" : "Partner"}</button>
         <button type="button" data-act="react" data-i="${i}" aria-label="Reaction" title="Reaction"${picking ? ' aria-pressed="true"' : ""}>${lucide("smilePlus", 17, 2.1)}</button>
+        <button type="button" data-act="reply" data-i="${i}" aria-label="Reply to a message" title="Reply to a message"${replying || m.replyTo ? ' aria-pressed="true"' : ""}${i ? "" : " disabled"}>${lucide("reply", 17, 2.1)}</button>
         <button type="button" data-act="up" data-i="${i}" aria-label="Move up" title="Move up"${i ? "" : " disabled"}>${lucide("arrowUp", 17, 2.1)}</button>
         <button type="button" data-act="down" data-i="${i}" aria-label="Move down" title="Move down"${i < messages.length - 1 ? "" : " disabled"}>${lucide("arrowDown", 17, 2.1)}</button>
         <button type="button" class="danger" data-act="del" data-i="${i}" aria-label="Remove" title="Remove">${lucide("x", 17, 2.2)}</button>
@@ -44,6 +58,12 @@ function renderList() {
         <button type="button" class="gen-none${m.reaction ? "" : " on"}" data-react="" data-i="${i}">None</button>
         ${REACTIONS.map((r) => `<button type="button" data-react="${r}" data-i="${i}"${m.reaction === r ? ' class="on"' : ""}>${r}</button>`).join("")}
         <span class="gen-counts">${[1, 2, 3].map((n) => `<button type="button" data-count="${n}" data-i="${i}"${m.count === n ? ' class="on"' : ""}${m.reaction ? "" : " disabled"} title="How many reacted">×${n}</button>`).join("")}</span>
+      </div>` : ""}
+      ${sel && replying ? `<label class="gen-replypick">Reply to
+        <select data-replyto data-i="${i}"><option value="">Not a reply</option>${messages.slice(0, i).map((t, j) => `<option value="${j}"${m.replyTo === t ? " selected" : ""}>${j + 1}. ${t.mine ? "You" : "Partner"}: ${esc(labelOf(t).slice(0, 40))}</option>`).join("")}</select></label>` : ""}
+      ${sel && m.image ? `<div class="gen-songfields">
+        <input class="gen-img-link" data-i="${i}" value="${esc(m.image.link)}" placeholder="Paste a picture link (https://…)" inputmode="url" aria-label="Picture link">
+        ${m.image.state ? `<small class="gen-song-note">${esc(m.image.state)}</small>` : ""}
       </div>` : ""}
       ${sel && s ? `<div class="gen-songfields">
         <input class="gen-song-link" data-i="${i}" value="${esc(s.link)}" placeholder="Paste a Spotify song link" inputmode="url" aria-label="Spotify song link">
@@ -60,6 +80,7 @@ function select(i, focusText = true) {
   if (i === selected) return;
   selected = i;
   picking = false;
+  replying = false;
   renderList();
   if (!focusText) return;
   const el = $("msgList").querySelector(`.gen-bub[data-i="${i}"]`);
@@ -78,28 +99,33 @@ $("msgList").addEventListener("input", (event) => {
   if (el.classList.contains("gen-song-title")) { m.song.title = el.value; refreshSongBubble(m) }
   if (el.classList.contains("gen-song-artist")) { m.song.artist = el.value; refreshSongBubble(m); if (m.song.state.startsWith("Type the artist") && el.value.trim()) { m.song.state = ""; renderNote(m) } }
   if (el.classList.contains("gen-song-link")) { m.song.link = el.value; lookUpSong(m) }
+  if (el.classList.contains("gen-img-link")) { m.image.link = el.value.trim(); lookUpImage(m) }
+  if ("replyto" in el.dataset) { m.replyTo = el.value === "" ? null : messages[Number(el.value)]; renderList() }
   render();
 });
 $("msgList").addEventListener("keydown", (event) => {
   // Enter finishes the bubble (Shift+Enter for a new line); Escape puts the tools away.
   if (event.key === "Enter" && !event.shiftKey && event.target.classList.contains("gen-bub")) { event.preventDefault(); $("compose").focus() }
-  if (event.key === "Escape") { selected = -1; picking = false; renderList() }
+  if (event.key === "Escape") { selected = -1; picking = false; replying = false; renderList() }
 });
 $("msgList").addEventListener("click", (event) => {
   const bub = event.target.closest(".gen-bub");
   if (bub) { select(Number(bub.dataset.i)); return }
   const song = event.target.closest(".gen-songbub");
   if (song) { const i = Number(song.dataset.i); if (i !== selected) { select(i, false); $("msgList").querySelector(".gen-song-link")?.focus() } return }
-  if (event.target === $("msgList")) { selected = -1; picking = false; renderList(); return }
+  const pic = event.target.closest(".gen-imgbub");
+  if (pic) { const i = Number(pic.dataset.i); if (i !== selected) { select(i, false); $("msgList").querySelector(".gen-img-link")?.focus() } return }
+  if (event.target === $("msgList")) { selected = -1; picking = false; replying = false; renderList(); return }
   const btn = event.target.closest("button[data-act], button[data-react], button[data-count]");
   if (!btn) return;
   const i = Number(btn.dataset.i);
   const m = messages[i];
   if ("react" in btn.dataset) { m.reaction = btn.dataset.react; if (!m.reaction) m.count = 1 }
   else if ("count" in btn.dataset) m.count = Number(btn.dataset.count) || 1;
-  else if (btn.dataset.act === "react") { if (selected !== i) { selected = i; picking = true } else picking = !picking }
+  else if (btn.dataset.act === "react") { if (selected !== i) { selected = i; picking = true } else picking = !picking; replying = false }
+  else if (btn.dataset.act === "reply") { replying = !replying; picking = false }
   else if (btn.dataset.act === "who") m.mine = !m.mine;
-  else if (btn.dataset.act === "del") { messages.splice(i, 1); selected = -1; picking = false }
+  else if (btn.dataset.act === "del") { messages.splice(i, 1); selected = -1; picking = false; replying = false }
   else if (btn.dataset.act === "up" && i > 0) { [messages[i - 1], messages[i]] = [messages[i], messages[i - 1]]; selected = i - 1 }
   else if (btn.dataset.act === "down" && i < messages.length - 1) { [messages[i + 1], messages[i]] = [messages[i], messages[i + 1]]; selected = i + 1 }
   renderList();
@@ -138,6 +164,43 @@ function lookUpSong(m) {
     render();
   }, 350);
 }
+// A photo from a pasted picture link: the panel loads it once to check it is a picture and to read
+// its shape, which the chat's photo frame uses (kept between 0.6 and 1.6 wide per high, as the site does).
+function lookUpImage(m) {
+  clearTimeout(m.image.timer);
+  const link = m.image.link;
+  m.image.ok = false;
+  if (!link) { m.image.state = ""; noteFor(m, ".gen-img-link", ""); refreshImageBubble(m); return }
+  if (!/^https?:\/\//i.test(link)) { m.image.state = "Paste a link that starts with https://"; noteFor(m, ".gen-img-link", m.image.state); refreshImageBubble(m); return }
+  m.image.timer = setTimeout(() => {
+    m.image.state = "Loading the picture…";
+    noteFor(m, ".gen-img-link", m.image.state);
+    const img = new Image();
+    img.onload = () => {
+      if (m.image.link !== link) return;
+      Object.assign(m.image, { ok: true, w: img.naturalWidth, h: img.naturalHeight, state: "" });
+      noteFor(m, ".gen-img-link", ""); refreshImageBubble(m); render();
+    };
+    img.onerror = () => {
+      if (m.image.link !== link) return;
+      m.image.state = "Couldn't load that picture. Use a direct link to the image.";
+      noteFor(m, ".gen-img-link", m.image.state); refreshImageBubble(m); render();
+    };
+    img.src = link;
+  }, 350);
+}
+function noteFor(m, field, text) {
+  const box = $("msgList").querySelector(`.gen-songfields ${field}[data-i="${messages.indexOf(m)}"]`)?.parentElement;
+  if (!box) return;
+  let note = box.querySelector(".gen-song-note");
+  if (!text) { note?.remove(); return }
+  if (!note) { note = document.createElement("small"); note.className = "gen-song-note"; box.append(note) }
+  note.textContent = text;
+}
+function refreshImageBubble(m) {
+  const b = $("msgList").querySelector(`.gen-imgbub[data-i="${messages.indexOf(m)}"]`);
+  if (b) b.innerHTML = m.image.ok ? `<img src="${esc(m.image.link)}" alt="">` : `<span class="gen-imgph">${lucide("image", 22, 2)}<small>Paste a picture link</small></span>`;
+}
 function renderNote(m) {
   const box = $("msgList").querySelector(`.gen-songfields .gen-song-link[data-i="${messages.indexOf(m)}"]`)?.parentElement;
   if (!box) return;
@@ -160,22 +223,29 @@ function setComposeWho(mine) {
   document.querySelectorAll(".gen-whoseg button").forEach((b) => b.classList.toggle("on", (b.dataset.who === "me") === mine));
   $("compose").placeholder = mine ? "Your message" : "Partner's message";
 }
-function addMessage(song) {
+/** kind: "text", "song" (Spotify link) or "image" (picture link). */
+function addMessage(kind) {
   const text = $("compose").value;
-  if (!song && !text.trim()) { $("compose").focus(); return }
-  messages.push({ mine: composeMine, text: song ? "" : text, reaction: "", count: 1, ...(song ? { song: { link: "", title: "", artist: "", art: "", state: "", id: "" } } : {}) });
-  $("compose").value = "";
-  selected = song ? messages.length - 1 : -1;
+  if (kind === "text" && !text.trim()) { $("compose").focus(); return }
+  messages.push({ mine: composeMine, text: kind === "text" ? text : "", reaction: "", count: 1, replyTo: null,
+    ...(kind === "song" ? { song: { link: "", title: "", artist: "", art: "", state: "", id: "" } } : {}),
+    ...(kind === "image" ? { image: { link: "", ok: false, w: 0, h: 0, state: "" } } : {}) });
+  if (kind === "text") $("compose").value = "";
+  selected = kind === "text" ? -1 : messages.length - 1;
   picking = false;
+  replying = false;
   renderList();
   render();
-  if (song) $("msgList").querySelector(".gen-song-link")?.focus(); else $("compose").focus();
+  if (kind === "song") $("msgList").querySelector(".gen-song-link")?.focus();
+  else if (kind === "image") $("msgList").querySelector(".gen-img-link")?.focus();
+  else $("compose").focus();
   $("msgList").lastElementChild?.scrollIntoView({ block: "nearest" });
 }
 document.querySelectorAll(".gen-whoseg button").forEach((b) => b.addEventListener("click", () => { setComposeWho(b.dataset.who === "me"); $("compose").focus() }));
-$("compose").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMessage(false) } });
-$("addMsg").addEventListener("click", () => addMessage(false));
-$("addSong").addEventListener("click", () => addMessage(true));
+$("compose").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMessage("text") } });
+$("addMsg").addEventListener("click", () => addMessage("text"));
+$("addSong").addEventListener("click", () => addMessage("song"));
+$("addImage").addEventListener("click", () => addMessage("image"));
 
 // ---- state --------------------------------------------------------------------------------
 
@@ -193,8 +263,10 @@ function readState() {
     lsText: $("lsText").value, draft: $("draft").value, startMinute,
     // Empty rows are skipped, so a freshly added row does not show as a blank bubble.
     // A song shows once it has a title (from the link, or typed).
-    messages: messages.filter((m) => m.song ? m.song.title.trim() : m.text.trim()).map((m) => ({ mine: m.mine, text: m.text,
+    messages: messages.filter((m) => m.song ? m.song.title.trim() : m.image ? m.image.ok : m.text.trim()).map((m) => ({ mine: m.mine, text: m.text,
       song: m.song ? { title: m.song.title.trim(), artist: m.song.artist.trim(), art: m.song.art } : null,
+      image: m.image ? { src: m.image.link, aspect: Math.min(1.6, Math.max(0.6, m.image.w / m.image.h || 4 / 3)) } : null,
+      replyTo: m.replyTo ? { mine: m.replyTo.mine, text: labelOf(m.replyTo) } : null,
       reactions: m.reaction ? { [m.reaction]: m.count || 1 } : {} })),
   };
 }
