@@ -8,12 +8,7 @@
 // ---- data ---------------------------------------------------------------------------------
 
 const VIBES = ["Chill", "Need Advice", "Rant", "Study Talk", "Make Friends", "Random"];
-const INTERESTS = ["Gaming", "School", "Relationships", "Music", "Movies", "Tech", "Sports", "Memes", "Study", "Random"];
 const REACTIONS = ["❤️", "😆", "😮", "😢", "😭", "😡", "👍"];
-const NAMES = ["isse", "azi", "shang", "Femboy", "jajaa", "candy", "pan", "totga", "yuh", "siken", "l_moa", "Ehed", "Shene",
-  "kape", "mochi", "Anonymous Isko", "sleepyhead", "bunso", "ate girl", "kuya", "taho", "matcha", "pancit", "lowkey", "rin", "yel"];
-const SCHOOLS = ["PUP Sta. Mesa", "UST", "DLSU", "Ateneo de Manila", "UP Diliman", "FEU", "Mapúa", "PLM", "UE Manila", "NU Manila",
-  "TIP QC", "Adamson", "San Beda", "UP Los Baños", "PUP Taguig", "Other school / Rather not say"];
 
 // value -> what it means for a row. "skin:" is a bubble skin, "color:" a chat color (shown to the
 // sender only, like the real app). The skins are the site's whole list (lib/session.ts on
@@ -85,42 +80,6 @@ const COLORS = [["#e11d48", "Rose"], ["#f97316", "Amber"], ["#ca8a04", "Gold"], 
   ["#2563eb", "Blue"], ["#7c3aed", "Violet"], ["#db2777", "Pink"], ["#474747", "Aky's Charcoal"]];
 const COLOR_FILL = { "#474747": "linear-gradient(135deg, #474747, #323232)" };
 
-// Conversation packs for "Generate random". Clean, friendly, the way students actually chat.
-// Each line: [who, text, reactions?]. "me" is the person taking the screenshot.
-const PACKS = [
-  { vibe: "Chill", interests: ["Music"], lines: [
-    ["them", "hiii"], ["me", "hello! anong ginagawa mo ngayon?"], ["them", "nagpapahinga lang after class 😮‍💨"],
-    ["me", "same, ang haba ng araw ko"], ["them", "ano pinapakinggan mo lately?"], ["me", "puro OPM, Cup of Joe tsaka Dilaw"],
-    ["them", "WAIT same taste tayo 😭", { "😆": 1 }], ["them", "Multo or Tingin?"], ["me", "Tingin syempre 🫶", { "❤️": 1 }] ] },
-  { vibe: "Study Talk", interests: ["Study", "School"], lines: [
-    ["me", "uy may exam ka rin ba bukas?"], ["them", "oo 😭 calculus pa"], ["me", "hala parehas tayo ng pasakit"],
-    ["them", "sana all nakakaintindi ng limits", { "😆": 1 }], ["me", "tara sabay tayo mag review dito"],
-    ["them", "sige! ikaw sa derivatives, ako sa moral support"], ["me", "deal 🤝", { "👍": 1 }], ["them", "kaya natin 'to"] ] },
-  { vibe: "Rant", interests: ["School"], lines: [
-    ["them", "pwede ako mag rant saglit?"], ["me", "go lang, nakikinig ako"], ["them", "group mate ko di nag reply for 3 days"],
-    ["them", "tapos biglang 'guys ano na progress?' 🙂"], ["me", "HAHAHA classic", { "😆": 1 }], ["me", "ilagay mo na lang sa peer eval"],
-    ["them", "yan na nga plano ko 😤"], ["them", "thank you sa pakikinig ha, gumaan loob ko", { "❤️": 1 }], ["me", "anytime! 🫶"] ] },
-  { vibe: "Need Advice", interests: ["Relationships"], lines: [
-    ["them", "need ko advice 😭"], ["me", "sige ano yun?"], ["them", "may crush ako sa org namin pero ang shy ko"],
-    ["me", "kausapin mo muna about org stuff"], ["me", "para natural lang"], ["them", "omg oo nga no", { "😮": 1 }],
-    ["them", "bakit di ko naisip yun"], ["me", "update mo ko ha 👀"], ["them", "promise! thank youuu", { "❤️": 1 }] ] },
-  { vibe: "Make Friends", interests: ["Gaming"], lines: [
-    ["me", "hello! anong games mo?"], ["them", "ML tsaka Valorant"], ["me", "uy ML din ako, anong rank mo?"],
-    ["them", "epic 3 forever 😭", { "😭": 1 }], ["me", "HAHAHA same struggle"], ["them", "duo tayo minsan"],
-    ["me", "sige! tara UNO muna dito habang wala pa"], ["them", "game 🃏", { "👍": 1 }] ] },
-  { vibe: "Random", interests: ["Memes"], lines: [
-    ["them", "random question"], ["me", "go"], ["them", "pancit canton or lucky me beef na lang?"],
-    ["me", "pancit canton kalamansi, walang tatalo"], ["them", "RESPECT", { "👍": 1 }], ["me", "ikaw?"],
-    ["them", "chilimansi tapos may itlog 🍳"], ["me", "ay level up ka pala", { "😆": 1 }], ["them", "😌"] ] },
-  { vibe: "Chill", interests: ["Movies"], lines: [
-    ["me", "may napanood ka bang maganda lately?"], ["them", "kakatapos ko lang ng Hello, Love, Again"], ["me", "umiyak ka?"],
-    ["them", "sobra 😭", { "😢": 1 }], ["me", "ako rin grabe"], ["them", "next naman natin comedy please"],
-    ["me", "HAHAHA sige ikaw pumili"], ["them", "deal! 🍿", { "❤️": 1 }] ] },
-  { vibe: "Make Friends", interests: ["Sports"], lines: [
-    ["them", "hello! taga saan ka?"], ["me", "Manila lang, ikaw?"], ["them", "QC! sports fan ka ba?"],
-    ["me", "volleyball! nanood ka ng UAAP?"], ["them", "OO grabe yung last set", { "😮": 1 }], ["me", "ang lakas ng sigaw ko non 😭"],
-    ["them", "HAHAHA sabay tayo manood next game", { "😆": 1 }], ["me", "game!"] ] },
-];
 
 const ICONS = {
   userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
@@ -133,7 +92,7 @@ const ICONS = {
   send: '<path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/>',
   megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   // The generator's own buttons and tabs.
-  dices: '<rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
   eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
   eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
@@ -157,7 +116,6 @@ const EMOJI_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" 
 // ---- helpers ------------------------------------------------------------------------------
 
 const $ = (id) => document.getElementById(id);
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s)+$/u;
 const isEmojiOnly = (text) => !!text.trim() && EMOJI_ONLY.test(text.trim()) && !/^[\d#*\s]+$/.test(text.trim());
@@ -191,3 +149,7 @@ const fmtTime = (minutes) => {
   return `${h}:${String(m).padStart(2, "0")} ${h24 < 12 ? "AM" : "PM"}`;
 };
 
+
+// The chat's song card icons: Solar Play and Music, the same paths as the site.
+const PLAY_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.5" aria-hidden="true" class="si"><path d="M21.4086 9.35258C23.5305 10.5065 23.5305 13.4935 21.4086 14.6474L8.59662 21.6145C6.53435 22.736 4 21.2763 4 18.9671L4 5.0329C4 2.72368 6.53435 1.26402 8.59661 2.38548L21.4086 9.35258Z" fill="currentColor" stroke="none"/></svg>';
+const MUSIC_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke-width="1.5" aria-hidden="true" class="si"><path d="M10.0909 11.9629L19.3636 8.63087V14.1707C18.8126 13.8538 18.1574 13.67 17.4545 13.67C15.4964 13.67 13.9091 15.096 13.9091 16.855C13.9091 18.614 15.4964 20.04 17.4545 20.04C19.4126 20.04 21 18.614 21 16.855L21 7.49236C21 6.37238 21 5.4331 20.9123 4.68472C20.8999 4.57895 20.8852 4.4738 20.869 4.37569C20.7845 3.86441 20.6352 3.38745 20.347 2.98917C20.2028 2.79002 20.024 2.61055 19.8012 2.45628C19.7594 2.42736 19.716 2.39932 19.6711 2.3722L19.6621 2.36679C18.8906 1.90553 18.0233 1.93852 17.1298 2.14305C16.2657 2.34086 15.1944 2.74368 13.8808 3.23763L11.5963 4.09656C10.9806 4.32806 10.4589 4.52419 10.0494 4.72734C9.61376 4.94348 9.23849 5.1984 8.95707 5.57828C8.67564 5.95817 8.55876 6.36756 8.50501 6.81203C8.4545 7.22978 8.45452 7.7378 8.45455 8.33743V16.1307C7.90347 15.8138 7.24835 15.63 6.54545 15.63C4.58735 15.63 3 17.056 3 18.815C3 20.574 4.58735 22 6.54545 22C8.50355 22 10.0909 20.574 10.0909 18.815L10.0909 11.9629Z" fill="currentColor" stroke="none"/></svg>';

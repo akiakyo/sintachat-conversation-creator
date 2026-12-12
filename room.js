@@ -78,15 +78,24 @@ function render(s) {
     const prev = messages[i - 1], next = messages[i + 1];
     const groupedBefore = !!prev && prev.mine === m.mine && times[i - 1] === times[i];
     const groupedAfter = !!next && next.mine === m.mine && times[i + 1] === times[i];
-    const emoji = isEmojiOnly(m.text);
+    const emoji = !m.song && isEmojiOnly(m.text);
     const look = bubbleLook(m.mine ? s.meStyle : s.themStyle, m.mine, emoji, m.text);
     const reactions = Object.entries(m.reactions);
     const total = reactions.reduce((sum, [, n]) => sum + n, 0);
     const last = i === messages.length - 1;
-    const body = emoji
+    // A song is the chat's song card (SongShare): record, sleeve with the cover, play badge, title and
+    // artist, progress line. The row drops the bubble look, as MessageRow does for songs.
+    const song = m.song ? `<div class="song-share"><span class="song-share-vinyl" aria-hidden="true">${m.song.art ? `<img src="${esc(m.song.art)}" alt="">` : ""}</span>
+      <button type="button" class="song-share-sleeve" aria-label="Play ${esc(m.song.title)}${m.song.artist ? ` by ${esc(m.song.artist)}` : ""}">
+        ${m.song.art ? `<img class="song-share-cover" src="${esc(m.song.art)}" alt="">` : `<span class="song-share-cover song-share-cover-fallback">${MUSIC_ICON}</span>`}
+        <span class="song-share-badge" aria-hidden="true">${PLAY_ICON}</span>
+        <span class="song-share-meta"><b>${esc(m.song.title)}</b><small>${esc(m.song.artist)}</small></span>
+        <span class="song-share-progress" aria-hidden="true"><i style="width:0%"></i></span>
+      </button><div class="song-share-engine" aria-hidden="true"></div></div>` : "";
+    const body = song ? `<div class="bubble bubble-song">${song}</div>` : emoji
       ? `<div class="emoji-message-hitbox"><span class="imessage-emoji-only ${m.mine ? "mine" : "theirs"}">${esc(m.text)}</span></div>`
       : `<div class="bubble ${look.bubble}"${look.css ? ` style="${look.css}"` : ""}><div class="imessage-content"><span class="imessage-text"><span class="mk-p"><span>${esc(m.text)}</span></span></span></div>${look.art || ""}</div>`;
-    rows.push(`<div class="message-row ${m.mine ? "mine" : "theirs"} ${look.row} ${groupedBefore ? "grouped-before" : ""} ${groupedAfter ? "grouped-after" : ""} ${reactions.length ? "has-reactions" : ""} is-settled">
+    rows.push(`<div class="message-row ${m.mine ? "mine" : "theirs"} ${song ? "" : look.row} ${groupedBefore ? "grouped-before" : ""} ${groupedAfter ? "grouped-after" : ""} ${reactions.length ? "has-reactions" : ""} is-settled">
       <div class="bubble-wrap"><div class="bubble-cluster"><div class="message-surface">${body}
         ${reactions.length ? `<div class="reaction-summary"><div class="reaction-pill">${reactions.slice(0, 3).map(([e]) => `<i class="reaction-emoji">${e}</i>`).join("")}${total > reactions.length ? `<b class="reaction-count">${total}</b>` : ""}</div></div>` : ""}
       </div>

@@ -3,7 +3,8 @@
 
 // ---- the conversation: a list of messages, edited row by row ------------------------------
 
-/** { mine, text, reaction ("" or an emoji), count } -- one per row in the Conversation tab. */
+/** { mine, text, reaction ("" or an emoji), count } -- one per row in the Conversation tab. A song
+ *  row also has song: { link, title, artist, art, state }, filled from the pasted Spotify link. */
 let messages = [];
 
 function renderList() {
@@ -12,7 +13,12 @@ function renderList() {
     <li class="gen-msg ${m.mine ? "is-me" : "is-them"}">
       <span class="gen-num" aria-hidden="true">${i + 1}</span>
       <button type="button" class="gen-who" data-act="who" data-i="${i}" title="Switch who sends it">${m.mine ? "You" : "Partner"}</button>
-      <input class="gen-text" data-i="${i}" value="${esc(m.text)}" placeholder="${m.mine ? "Your message" : "Partner's message"}">
+      ${m.song ? `<span class="gen-song">
+        <input class="gen-song-link" data-i="${i}" value="${esc(m.song.link)}" placeholder="Paste a Spotify song link" inputmode="url">
+        <input class="gen-song-title" data-i="${i}" value="${esc(m.song.title)}" placeholder="Song title">
+        <input class="gen-song-artist" data-i="${i}" value="${esc(m.song.artist)}" placeholder="Artist">
+        ${m.song.state ? `<small class="gen-song-note">${esc(m.song.state)}</small>` : ""}
+      </span>` : `<input class="gen-text" data-i="${i}" value="${esc(m.text)}" placeholder="${m.mine ? "Your message" : "Partner's message"}">`}
       <select class="gen-react" data-i="${i}" title="Reaction">
         <option value="">No reaction</option>
         ${REACTIONS.map((r) => `<option value="${r}"${m.reaction === r ? " selected" : ""}>${r}</option>`).join("")}
@@ -31,6 +37,9 @@ $("msgList").addEventListener("input", (event) => {
   const m = messages[Number(el.dataset.i)];
   if (!m) return;
   if (el.classList.contains("gen-text")) m.text = el.value;
+  if (el.classList.contains("gen-song-title")) m.song.title = el.value;
+  if (el.classList.contains("gen-song-artist")) { m.song.artist = el.value; if (m.song.state.startsWith("Type the artist") && el.value.trim()) { m.song.state = ""; renderNote(m) } }
+  if (el.classList.contains("gen-song-link")) { m.song.link = el.value; lookUpSong(m) }
   if (el.classList.contains("gen-react")) { m.reaction = el.value; renderList() }
   if (el.classList.contains("gen-count")) m.count = Number(el.value) || 1;
   render();
@@ -46,16 +55,57 @@ $("msgList").addEventListener("click", (event) => {
   renderList();
   render();
 });
-function addMessage(mine) {
-  messages.push({ mine, text: "", reaction: "", count: 1 });
+// A pasted Spotify song link is read through Spotify's public oEmbed (open to any page, no key):
+// it gives the title and the cover. It has no artist, so that one is typed in. The link itself is
+// never shown in the preview -- the chat draws a song as its card, not as a link.
+const SPOTIFY_TRACK = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{22})/;
+function lookUpSong(m) {
+  const id = (m.song.link.match(SPOTIFY_TRACK) || [])[1];
+  clearTimeout(m.song.timer);
+  if (!id) { m.song.state = m.song.link.trim() ? "That isn't a Spotify song link." : ""; m.song.id = ""; renderNote(m); return }
+  if (id === m.song.id) return;
+  m.song.timer = setTimeout(async () => {
+    m.song.id = id;
+    m.song.state = "Reading the song…";
+    renderNote(m);
+    try {
+      const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent("https://open.spotify.com/track/" + id)}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      if (m.song.id !== id) return;
+      m.song.title = data.title || m.song.title;
+      m.song.art = data.thumbnail_url || "";
+      m.song.state = m.song.artist ? "" : "Type the artist. Spotify doesn't share it with the link.";
+    } catch {
+      if (m.song.id !== id) return;
+      m.song.id = "";
+      m.song.state = "Couldn't read that song. Check the link.";
+    }
+    renderList();
+    render();
+  }, 350);
+}
+function renderNote(m) {
+  const i = messages.indexOf(m);
+  const row = $("msgList").children[i];
+  if (!row) return;
+  let note = row.querySelector(".gen-song-note");
+  if (!m.song.state) { note?.remove(); return }
+  if (!note) { note = document.createElement("small"); note.className = "gen-song-note"; row.querySelector(".gen-song").append(note) }
+  note.textContent = m.song.state;
+}
+
+function addMessage(mine, song) {
+  messages.push({ mine, text: "", reaction: "", count: 1, ...(song ? { song: { link: "", title: "", artist: "", art: "", state: "", id: "" } } : {}) });
   renderList();
   render();
-  const inputs = $("msgList").querySelectorAll(".gen-text");
+  const inputs = $("msgList").querySelectorAll(":is(.gen-text, .gen-song-link)");
   inputs[inputs.length - 1]?.focus();
   $("msgList").scrollTop = $("msgList").scrollHeight;
 }
 $("addThem").addEventListener("click", () => addMessage(false));
 $("addMe").addEventListener("click", () => addMessage(true));
+$("addSong").addEventListener("click", () => addMessage(true, true));
 
 // ---- state --------------------------------------------------------------------------------
 
@@ -72,7 +122,10 @@ function readState() {
     ended: $("xEnded").checked, endedBy: $("endedBy").value, endedStars: $("endedStars").value, endedShow: $("endedShow").checked,
     lsText: $("lsText").value, draft: $("draft").value, startMinute,
     // Empty rows are skipped, so a freshly added row does not show as a blank bubble.
-    messages: messages.filter((m) => m.text.trim()).map((m) => ({ mine: m.mine, text: m.text, reactions: m.reaction ? { [m.reaction]: m.count || 1 } : {} })),
+    // A song shows once it has a title (from the link, or typed).
+    messages: messages.filter((m) => m.song ? m.song.title.trim() : m.text.trim()).map((m) => ({ mine: m.mine, text: m.text,
+      song: m.song ? { title: m.song.title.trim(), artist: m.song.artist.trim(), art: m.song.art } : null,
+      reactions: m.reaction ? { [m.reaction]: m.count || 1 } : {} })),
   };
 }
 
@@ -108,32 +161,6 @@ window.addEventListener("message", (event) => {
     render();
   }
 });
-
-function randomize() {
-  const pack = pick(PACKS);
-  $("pName").value = pick(NAMES);
-  $("pCampus").value = pick(SCHOOLS);
-  $("pVibe").value = pack.vibe;
-  const extra = pick(INTERESTS.filter((i) => !pack.interests.includes(i)));
-  $("pInterests").value = [...pack.interests, ...(Math.random() < 0.5 ? [extra] : [])].join(", ");
-  $("timer").value = `${String(2 + Math.floor(Math.random() * 25)).padStart(2, "0")}:${String(Math.floor(Math.random() * 60)).padStart(2, "0")}`;
-  // About half the time the partner is a Plus member wearing a skin.
-  const partnerPlus = Math.random() < 0.5;
-  const everyday = SKINS.filter((s) => ["Plus mascots", "Designs", "Pro designs", "Characters"].includes(s[2]));
-  $("pPlus").checked = partnerPlus;
-  $("themStyle").value = partnerPlus ? `skin:${pick(everyday)[0]}` : "plain";
-  const roll = Math.random();
-  $("meStyle").value = roll < 0.45 ? `skin:${pick(everyday)[0]}` : roll < 0.8 ? `color:${pick(COLORS)[0]}` : "plain";
-  // The pack's own reactions, plus a sprinkle of random ones.
-  messages = pack.lines.map(([who, text, r]) => {
-    const [reaction, count] = r ? Object.entries(r)[0] : Math.random() < 0.15 ? [pick(REACTIONS), 1] : ["", 1];
-    return { mine: who === "me", text, reaction, count };
-  });
-  $("xVibeCard").checked = Math.random() < 0.4;
-  startMinute = (18 + Math.floor(Math.random() * 6)) * 60 + Math.floor(Math.random() * 60);
-  renderList();
-  render();
-}
 
 function fillSelects() {
   $("pVibe").innerHTML = `<option value="">(none)</option>` + VIBES.map((v) => `<option>${v}</option>`).join("");
@@ -209,13 +236,14 @@ async function download() {
 document.querySelectorAll("[data-icon]").forEach((el) => { el.outerHTML = lucide(el.dataset.icon, 16, 2.2) });
 
 fillSelects();
-$("lsText").value = "Org fair bukas sa Main Building, 9 AM! See you! 🎉";
-randomize();
+// Everything starts empty, with placeholders: one partner row and one of yours to type into.
+messages = [{ mine: false, text: "", reaction: "", count: 1 }, { mine: true, text: "", reaction: "", count: 1 }];
+renderList();
+render();
 document.querySelectorAll(".gen-top .gen-pane:not([data-pane=convo]) :is(input, select, textarea)").forEach((el) => {
   el.addEventListener("input", render);
   el.addEventListener("change", render);
 });
-$("randomize").addEventListener("click", randomize);
 $("download").addEventListener("click", download);
 $("hide").addEventListener("click", () => { $("panel").hidden = true; $("show").hidden = false; document.body.classList.add("gen-clean"); render() });
 $("show").addEventListener("click", () => { $("panel").hidden = false; $("show").hidden = true; document.body.classList.remove("gen-clean"); render() });

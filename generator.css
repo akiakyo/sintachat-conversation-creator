@@ -78,7 +78,12 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
 .gen-icon:hover:not(:disabled){color:var(--ink)}
 .gen-icon.danger:hover{color:#ef4444;border-color:#ef4444}
 .gen-icon:disabled{opacity:.3;cursor:default}
-.gen-add{display:flex;gap:8px;padding-left:24px}
+.gen-add{display:flex;flex-wrap:wrap;gap:8px;padding-left:24px}
+/* A song row: the Spotify link, then the title and artist it fills in. */
+.gen-song{flex:1 1 calc(100% - 80px);display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.gen-top .gen-song input{width:100%;min-width:0;height:32px}
+.gen-top .gen-song .gen-song-link{grid-column:1/-1}
+.gen-song-note{grid-column:1/-1;font-size:12px;color:color-mix(in srgb,var(--ink) 65%,transparent)}
 .gen-add button{height:32px;padding:0 14px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .gen-add button:hover{border-color:var(--brand);color:var(--brand)}
 #addMe{border-style:solid;border-color:color-mix(in srgb,var(--brand) 50%,transparent);color:var(--brand)}
@@ -116,7 +121,7 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
   .gen-top .gen-msg .gen-react{flex:1 1 auto;width:auto}
   .gen-top .gen-msg .gen-count{flex:0 0 60px}
   .gen-icon{flex:0 0 32px;height:32px}
-  .gen-add{display:grid;grid-template-columns:1fr 1fr;padding-left:0;margin-top:4px}
+  .gen-add{display:grid;grid-template-columns:1fr 1fr 1fr;padding-left:0;margin-top:4px}
   .gen-add button{height:38px}
   .gen-stage{display:flex;justify-content:center;padding:16px 12px 28px;overflow:visible}
 }
@@ -161,6 +166,6 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
   .gen-msg{flex-wrap:wrap;padding-bottom:6px;border-bottom:1px dashed var(--line)}
   .gen-top .gen-msg .gen-text{flex:1 1 calc(100% - 110px)}
   .gen-top .gen-msg .gen-react{flex:1 1 auto;width:auto}
-  .gen-add{display:grid;grid-template-columns:1fr 1fr;padding-left:0;margin-top:8px}
+  .gen-add{display:grid;grid-template-columns:1fr 1fr 1fr;padding-left:0;margin-top:8px}
   .gen-credit{padding:12px 16px 16px;text-align:center;border-top:1px solid var(--line)}
 }
