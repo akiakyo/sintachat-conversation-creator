@@ -15,6 +15,12 @@ let messages = [];
 let selected = -1;
 let picking = false;
 let replying = false;
+// Motion: each message gets a key so a row can be followed across redraws (FLIP for moves), and
+// what just appeared fades in from a blur. Only what changed animates, not every redraw.
+let nextKey = 1;
+const keyOf = (m) => (m.key ||= nextKey++);
+let shown = { selected: -1, picking: false, replying: false };
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let composeMine = false;
 
 function bubbleHtml(m, i) {
@@ -38,15 +44,21 @@ const labelOf = (m) => m.song ? `Song: ${m.song.title || "untitled"}` : m.image 
 function renderList() {
   messages.forEach((m) => { if (m.replyTo && !messages.includes(m.replyTo)) m.replyTo = null });
   const list = $("msgList");
-  if (!messages.length) { list.innerHTML = `<li class="gen-empty">No messages yet. Type one below.</li>`; return }
+  // Where each row was, so moved rows can glide to their new place.
+  const before = new Map([...list.querySelectorAll(".gen-row")].map((li) => [li.dataset.key, li.getBoundingClientRect().top]));
+  const fresh = { sel: selected !== shown.selected, pick: picking && !shown.picking, reply: replying && !shown.replying };
+  shown = { selected, picking, replying };
+  if (!messages.length) { list.innerHTML = `<li class="gen-empty gen-in">No messages yet. Type one below.</li>`; return }
   list.innerHTML = messages.map((m, i) => {
     const sel = i === selected;
     const s = m.song;
-    return `<li class="gen-row ${m.mine ? "is-me" : "is-them"}${sel ? " is-sel" : ""}">
+    const isNew = m.fresh; m.fresh = false;
+    const tin = sel && fresh.sel ? " gen-in" : "";
+    return `<li class="gen-row ${m.mine ? "is-me" : "is-them"}${sel ? " is-sel" : ""}${isNew ? " gen-in" : ""}" data-key="${keyOf(m)}">
       ${m.replyTo ? `<span class="gen-quote">${lucide("reply", 13, 2.2)}<span>${esc(labelOf(m.replyTo))}</span></span>` : ""}
       ${bubbleHtml(m, i)}
       ${m.reaction ? `<button type="button" class="gen-chip" data-act="react" data-i="${i}" title="Change the reaction">${m.reaction}<small>×${m.count}</small></button>` : ""}
-      ${sel ? `<div class="gen-tools" role="toolbar" aria-label="Message tools">
+      ${sel ? `<div class="gen-tools${tin}" role="toolbar" aria-label="Message tools">
         <button type="button" class="gen-tool-who" data-act="who" data-i="${i}" title="Switch who sends it">${m.mine ? "You" : "Partner"}</button>
         <button type="button" data-act="react" data-i="${i}" aria-label="Reaction" title="Reaction"${picking ? ' aria-pressed="true"' : ""}>${lucide("smilePlus", 17, 2.1)}</button>
         <button type="button" data-act="reply" data-i="${i}" aria-label="Reply to a message" title="Reply to a message"${replying || m.replyTo ? ' aria-pressed="true"' : ""}${i ? "" : " disabled"}>${lucide("reply", 17, 2.1)}</button>
@@ -54,18 +66,18 @@ function renderList() {
         <button type="button" data-act="down" data-i="${i}" aria-label="Move down" title="Move down"${i < messages.length - 1 ? "" : " disabled"}>${lucide("arrowDown", 17, 2.1)}</button>
         <button type="button" class="danger" data-act="del" data-i="${i}" aria-label="Remove" title="Remove">${lucide("x", 17, 2.2)}</button>
       </div>` : ""}
-      ${sel && picking ? `<div class="gen-picker" role="group" aria-label="Reaction">
+      ${sel && picking ? `<div class="gen-picker${fresh.pick || tin ? " gen-in" : ""}" role="group" aria-label="Reaction">
         <button type="button" class="gen-none${m.reaction ? "" : " on"}" data-react="" data-i="${i}">None</button>
         ${REACTIONS.map((r) => `<button type="button" data-react="${r}" data-i="${i}"${m.reaction === r ? ' class="on"' : ""}>${r}</button>`).join("")}
         <span class="gen-counts">${[1, 2, 3].map((n) => `<button type="button" data-count="${n}" data-i="${i}"${m.count === n ? ' class="on"' : ""}${m.reaction ? "" : " disabled"} title="How many reacted">×${n}</button>`).join("")}</span>
       </div>` : ""}
-      ${sel && replying ? `<label class="gen-replypick">Reply to
+      ${sel && replying ? `<label class="gen-replypick${fresh.reply || tin ? " gen-in" : ""}">Reply to
         <select data-replyto data-i="${i}"><option value="">Not a reply</option>${messages.slice(0, i).map((t, j) => `<option value="${j}"${m.replyTo === t ? " selected" : ""}>${j + 1}. ${t.mine ? "You" : "Partner"}: ${esc(labelOf(t).slice(0, 40))}</option>`).join("")}</select></label>` : ""}
-      ${sel && m.image ? `<div class="gen-songfields">
+      ${sel && m.image ? `<div class="gen-songfields${tin}">
         <input class="gen-img-link" data-i="${i}" value="${esc(m.image.link)}" placeholder="Paste a picture link (https://…)" inputmode="url" aria-label="Picture link">
         ${m.image.state ? `<small class="gen-song-note">${esc(m.image.state)}</small>` : ""}
       </div>` : ""}
-      ${sel && s ? `<div class="gen-songfields">
+      ${sel && s ? `<div class="gen-songfields${tin}">
         <input class="gen-song-link" data-i="${i}" value="${esc(s.link)}" placeholder="Paste a Spotify song link" inputmode="url" aria-label="Spotify song link">
         <input class="gen-song-title" data-i="${i}" value="${esc(s.title)}" placeholder="Song title" aria-label="Song title">
         <input class="gen-song-artist" data-i="${i}" value="${esc(s.artist)}" placeholder="Artist" aria-label="Artist">
@@ -73,6 +85,13 @@ function renderList() {
       </div>` : ""}
     </li>`;
   }).join("");
+  if (calm() || !before.size) return;
+  list.querySelectorAll(".gen-row").forEach((li) => {
+    const was = before.get(li.dataset.key);
+    if (was === undefined) return;
+    const dy = was - li.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1) li.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" });
+  });
 }
 
 /** Picks a bubble and redraws, then puts the cursor back where the person was typing. */
@@ -125,7 +144,17 @@ $("msgList").addEventListener("click", (event) => {
   else if (btn.dataset.act === "react") { if (selected !== i) { selected = i; picking = true } else picking = !picking; replying = false }
   else if (btn.dataset.act === "reply") { replying = !replying; picking = false }
   else if (btn.dataset.act === "who") m.mine = !m.mine;
-  else if (btn.dataset.act === "del") { messages.splice(i, 1); selected = -1; picking = false; replying = false }
+  else if (btn.dataset.act === "del") {
+    // The bubble blurs away first, then the rows below close the gap.
+    const li = btn.closest(".gen-row");
+    selected = -1; picking = false; replying = false;
+    const drop = () => { messages.splice(messages.indexOf(m), 1); renderList(); render() };
+    if (calm() || !li) { drop(); return }
+    li.classList.add("gen-out");
+    li.querySelectorAll(".gen-tools, .gen-picker, .gen-replypick, .gen-songfields").forEach((el) => el.remove());
+    setTimeout(drop, 220);
+    return;
+  }
   else if (btn.dataset.act === "up" && i > 0) { [messages[i - 1], messages[i]] = [messages[i], messages[i - 1]]; selected = i - 1 }
   else if (btn.dataset.act === "down" && i < messages.length - 1) { [messages[i + 1], messages[i]] = [messages[i], messages[i + 1]]; selected = i + 1 }
   renderList();
@@ -227,7 +256,7 @@ function setComposeWho(mine) {
 function addMessage(kind) {
   const text = $("compose").value;
   if (kind === "text" && !text.trim()) { $("compose").focus(); return }
-  messages.push({ mine: composeMine, text: kind === "text" ? text : "", reaction: "", count: 1, replyTo: null,
+  messages.push({ mine: composeMine, text: kind === "text" ? text : "", reaction: "", count: 1, replyTo: null, fresh: true,
     ...(kind === "song" ? { song: { link: "", title: "", artist: "", art: "", state: "", id: "" } } : {}),
     ...(kind === "image" ? { image: { link: "", ok: false, w: 0, h: 0, state: "" } } : {}) });
   if (kind === "text") $("compose").value = "";
@@ -239,7 +268,7 @@ function addMessage(kind) {
   if (kind === "song") $("msgList").querySelector(".gen-song-link")?.focus();
   else if (kind === "image") $("msgList").querySelector(".gen-img-link")?.focus();
   else $("compose").focus();
-  $("msgList").lastElementChild?.scrollIntoView({ block: "nearest" });
+  $("msgList").lastElementChild?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
 }
 document.querySelectorAll(".gen-whoseg button").forEach((b) => b.addEventListener("click", () => { setComposeWho(b.dataset.who === "me"); $("compose").focus() }));
 $("compose").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMessage("text") } });

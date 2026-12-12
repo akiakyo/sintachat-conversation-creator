@@ -188,3 +188,18 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
 .gen-quote svg{flex:none}
 .gen-replypick{display:flex;align-items:center;gap:8px;white-space:nowrap;width:min(100%,360px);font-size:.78rem;font-weight:700;color:var(--muted)}
 .gen-top .gen-replypick select{flex:1 1 auto;width:auto;min-width:0;height:36px}
+
+/* Motion in the thread: what appears fades in from a soft blur and settles; a removed bubble blurs
+   away; moved rows glide (FLIP, in app.js). Off for anyone who asks for less motion. */
+@keyframes gen-in{from{opacity:0;filter:blur(6px);transform:translateY(8px) scale(.97)}to{opacity:1;filter:none;transform:none}}
+@keyframes gen-out{to{opacity:0;filter:blur(6px);transform:scale(.94)}}
+.gen-in{animation:gen-in .34s cubic-bezier(.22,1,.36,1) both}
+.gen-row.gen-in{transform-origin:left bottom}
+.gen-row.is-me.gen-in{transform-origin:right bottom}
+.gen-tools.gen-in,.gen-picker.gen-in,.gen-replypick.gen-in,.gen-songfields.gen-in{animation-duration:.26s}
+.gen-out{animation:gen-out .22s ease-in both;pointer-events:none}
+.gen-bub,.gen-songbub,.gen-imgbub{transition:box-shadow .22s ease,background-color .22s ease,color .22s ease}
+.gen-chip{transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.gen-chip:active,.gen-tools button:active,.gen-picker button:active,.gen-round:active,.gen-whoseg button:active{transform:scale(.92)}
+.gen-tools button,.gen-picker button,.gen-round,.gen-whoseg button{transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .18s ease,color .18s ease}
+@media (prefers-reduced-motion:reduce){.gen-in,.gen-out{animation:none}.gen-bub,.gen-songbub,.gen-imgbub,.gen-chip,.gen-tools button,.gen-picker button,.gen-round,.gen-whoseg button{transition:none}}
