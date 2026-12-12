@@ -9,9 +9,11 @@ There is no backend: nothing is sent anywhere.
 1. Open `index.html` in Chrome or Edge (double-click it).
 2. Everything starts empty, with placeholders. Fill it in from the panel on the left. Pick a
    tab (Conversation, Partner, Bubbles, Extras, Look) and type straight into its fields:
-   - **Conversation**: add partner and your messages, or **Add song** and paste a Spotify song link.
-     The title and cover come from the link; type the artist. The preview shows the chat's song card,
-     never the link.
+   - **Conversation**: the messages as a chat thread. Pick Partner or You in the bar at the bottom,
+     type, and press Enter or +. Type straight into any bubble to change it; tap it for its tools
+     (switch who sends it, reaction and how many, move up or down, remove). The music button adds a
+     song: paste a Spotify song link, the title and cover come from it, type the artist. The preview
+     shows the chat's song card, never the link.
    - **Look**: dark or light theme, frame size (phone, story 9:16, post 4:5, square), and zoom.
      "Fit to screen" (the default) shrinks the phone to fit the window.
    - **Partner (header)**: nickname, school, vibe, interests, chat timer, Plus mark, and Online or Away.

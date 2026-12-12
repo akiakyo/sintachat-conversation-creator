@@ -20,7 +20,6 @@ body{margin:0;background:var(--bg)}
 .gen-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--brand)}
 .gen-actions{display:flex;gap:8px;flex:0 0 auto;padding-bottom:8px}
 .gen-actions button,.gen-show{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
-.gen-actions .gen-primary{border-color:transparent;background:var(--brand);color:#fff;font-weight:800}
 
 /* ---- ribbon: the chosen tab's groups, side by side ---- */
 .gen-ribbon{display:flex;align-items:stretch;min-height:112px;padding:10px 16px 6px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper))}
@@ -63,29 +62,7 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
 }
 
 /* ---- the Conversation tab: one row per message ---- */
-.gen-msgs{display:grid;gap:5px;max-height:190px;margin:0;padding:0 4px 0 0;overflow-y:auto;list-style:none;counter-reset:msg}
-.gen-msg{display:flex;align-items:center;gap:6px}
-.gen-num{width:18px;flex:0 0 auto;color:var(--muted);font-size:.66rem;text-align:right}
-.gen-who{flex:0 0 74px;height:32px;border:0;border-radius:999px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer}
-.gen-msg.is-them .gen-who{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
-.gen-msg.is-me .gen-who{background:var(--brand);color:#fff}
-.gen-top .gen-msg .gen-text{flex:1 1 auto;width:auto;min-width:120px;height:32px}
-.gen-top .gen-msg select{min-width:0;height:32px;padding:0 6px}
-.gen-top .gen-msg .gen-react{width:118px}
-.gen-top .gen-msg .gen-count{width:56px}
-.gen-top .gen-msg .gen-count:disabled{opacity:.4}
-.gen-icon{flex:0 0 28px;height:28px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
-.gen-icon:hover:not(:disabled){color:var(--ink)}
-.gen-icon.danger:hover{color:#ef4444;border-color:#ef4444}
-.gen-icon:disabled{opacity:.3;cursor:default}
-.gen-add{display:flex;flex-wrap:wrap;gap:8px;padding-left:24px}
 /* A song row: the Spotify link, then the title and artist it fills in. */
-.gen-song{flex:1 1 calc(100% - 80px);display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
-.gen-top .gen-song input{width:100%;min-width:0;height:32px}
-.gen-top .gen-song .gen-song-link{grid-column:1/-1}
-.gen-song-note{grid-column:1/-1;font-size:12px;color:color-mix(in srgb,var(--ink) 65%,transparent)}
-.gen-add button{height:32px;padding:0 14px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.gen-add button:hover{border-color:var(--brand);color:var(--brand)}
 #addMe{border-style:solid;border-color:color-mix(in srgb,var(--brand) 50%,transparent);color:var(--brand)}
 /* With the ribbon hidden (for a screenshot or the download), the phone area takes the whole window. */
 .gen:has(.gen-top[hidden]){grid-template-rows:1fr}
@@ -97,7 +74,6 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
   .gen-bar{flex-wrap:wrap;gap:10px;padding:10px 12px 0}
   .gen-brand{flex:1 1 100%;padding-bottom:0}
   .gen-actions{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:2px}
-  .gen-actions .gen-primary{grid-column:1/-1}
   .gen-actions button{padding:0 10px}
   .gen-tabs{flex:1 1 100%}
   .gen-tabs button{padding:9px 11px 11px}
@@ -113,24 +89,13 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
   .gen-help{max-width:none}
   .gen-credit{display:block;padding:12px 0 2px;text-align:center}
   /* One message per card: who and the text, then reaction, count and the move / remove buttons. */
-  .gen-msgs{display:flex;flex-direction:column;max-height:none;overflow:visible;gap:8px;padding:0}
-  .gen-msg{flex-wrap:wrap;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
-  .gen-num{display:none}
-  .gen-who{flex:0 0 72px}
-  .gen-top .gen-msg .gen-text{flex:1 1 calc(100% - 80px);min-width:0}
-  .gen-top .gen-msg .gen-react{flex:1 1 auto;width:auto}
-  .gen-top .gen-msg .gen-count{flex:0 0 60px}
-  .gen-icon{flex:0 0 32px;height:32px}
-  .gen-add{display:grid;grid-template-columns:1fr 1fr 1fr;padding-left:0;margin-top:4px}
-  .gen-add button{height:38px}
   .gen-stage{display:flex;justify-content:center;padding:16px 12px 28px;overflow:visible}
 }
 
 /* Lucide icons beside the ribbon's labels. */
-.gen-actions button,.gen-show,.gen-add button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.gen-actions button,.gen-show{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .gen-tabs button{display:inline-flex;align-items:center;gap:7px}
 .gen-tabs button svg{opacity:.85}
-.gen-icon{display:inline-grid;place-items:center;padding:0}
 .gen-show[hidden]{display:none}
 @media(max-width:900px){
   /* All five tabs fit on a phone: the icon above a small label. */
@@ -147,7 +112,6 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
   .gen-bar{flex-direction:column;align-items:stretch;gap:12px;padding:16px 16px 0}
   .gen-brand{padding-bottom:0}
   .gen-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:0}
-  .gen-actions .gen-primary{grid-column:1/-1}
   .gen-tabs{align-self:stretch;justify-content:space-between;gap:0;border-bottom:1px solid var(--line);overflow:visible}
   .gen-tabs button{flex:1 1 0;flex-direction:column;gap:3px;padding:8px 2px 10px;font-size:.72rem;border-radius:10px 10px 0 0}
   .gen-tabs button[aria-selected="true"]::after{left:20%;right:20%}
@@ -162,10 +126,55 @@ body.gen-clean .gen-frame{border-radius:0;box-shadow:none}
   .gen-top input:not([type=checkbox]),.gen-top input.short,.gen-top input.wide,.gen-top select{width:100%;min-width:0}
   .gen-checks.two{grid-template-columns:1fr 1fr}
   .gen-help{max-width:none}
-  .gen-msgs{max-height:none;overflow:visible}
-  .gen-msg{flex-wrap:wrap;padding-bottom:6px;border-bottom:1px dashed var(--line)}
-  .gen-top .gen-msg .gen-text{flex:1 1 calc(100% - 110px)}
-  .gen-top .gen-msg .gen-react{flex:1 1 auto;width:auto}
-  .gen-add{display:grid;grid-template-columns:1fr 1fr 1fr;padding-left:0;margin-top:8px}
   .gen-credit{padding:12px 16px 16px;text-align:center;border-top:1px solid var(--line)}
+  /* The thread fills the panel, so the message bar sits at its bottom edge. */
+  .gen-pane[data-pane="convo"]:not([hidden]){display:flex;flex-direction:column}
+  .gen-pane[data-pane="convo"] .gen-group{flex:1 1 auto;justify-content:flex-start;padding-bottom:0;border-bottom:0}
+  .gen-thread{flex:1 1 auto}
 }
+
+/* ---- the Conversation tab: the messages drawn as a chat thread, edited in place (aky's pick,
+   2026-12-12), with the bar for the next message at the bottom ---- */
+.gen-top{--acc:var(--brand)}
+[data-theme="dark"] .gen-top{--acc:#e8436f}
+.gen-thread{display:flex;flex-direction:column;gap:6px;min-height:180px;margin:0;padding:12px 5px;list-style:none}
+.gen-empty{margin:auto;padding:32px 8px;text-align:center;color:var(--muted)}
+.gen-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.gen-row.is-me{align-items:flex-end}
+.gen-bub{display:inline-block;box-sizing:border-box;max-width:82%;min-width:44px;min-height:36px;padding:8px 13px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,var(--paper));color:var(--ink);font-size:.9rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text}
+.gen-row.is-me .gen-bub{border-color:transparent;background:var(--brand);color:#fff}
+.gen-bub:empty::before{content:attr(data-placeholder);opacity:.6}
+.gen-row.is-sel :is(.gen-bub,.gen-songbub){box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--acc)}
+.gen-songbub{display:flex;align-items:center;gap:10px;max-width:82%;padding:7px 14px 7px 7px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.gen-songbub img,.gen-cover{flex:none;width:42px;height:42px;border-radius:9px;object-fit:cover}
+.gen-cover{display:grid;place-items:center;background:linear-gradient(135deg,#5a0f24,#c8164a);color:#fff}
+.gen-songbub b{display:block}.gen-songbub small{color:var(--muted)}
+.gen-chip{display:inline-flex;align-items:center;gap:3px;margin-top:-10px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer;position:relative}
+.gen-chip small{color:var(--muted)}
+.gen-tools,.gen-picker{display:flex;flex-wrap:wrap;align-items:center;gap:2px;max-width:100%;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--paper);box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.gen-picker{border-radius:16px}
+.gen-tools button,.gen-picker button{display:grid;place-items:center;min-width:36px;height:36px;padding:0;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.gen-tools button:hover:not(:disabled),.gen-picker button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.gen-tools button:disabled,.gen-picker button:disabled{opacity:.3;cursor:default}
+.gen-tools .gen-tool-who{padding:0 13px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:800}
+.gen-tools [aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.gen-tools .danger{color:#ef4444}
+.gen-picker button{border-radius:10px;font-size:1.05rem}
+.gen-picker button.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.gen-picker .gen-none{padding:0 9px;font-size:.76rem;font-weight:700}
+.gen-counts{display:flex;margin-left:4px;padding-left:4px;border-left:1px solid var(--line)}
+.gen-counts button{font-size:.78rem;font-weight:700}
+.gen-songfields{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,360px)}
+.gen-top .gen-songfields input{width:100%;min-width:0;height:36px}
+.gen-songfields .gen-song-link,.gen-song-note{grid-column:1/-1}
+.gen-song-note{font-size:.76rem;color:var(--muted);text-align:right}
+.gen-compose{position:sticky;bottom:0;z-index:1;display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper))}
+.gen-whoseg{flex:none;display:flex;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.gen-whoseg button{height:36px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.gen-whoseg button.on{background:var(--brand);color:#fff}
+.gen-top .gen-compose input{flex:1 1 auto;width:auto;min-width:0;height:42px;padding:0 14px;border-radius:999px;font-size:16px}
+.gen-round{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+.gen-round.fill{border-color:transparent;background:var(--brand);color:#fff}
+/* Download and Hide now sit at the bottom of the panel, under the tab's content. */
+.gen-top>.gen-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+.gen-top>.gen-actions button{height:44px}

@@ -24,20 +24,17 @@
         <button type="button" role="tab" data-tab="extras" aria-selected="false"><i data-icon="sparkles"></i>Extras</button>
         <button type="button" role="tab" data-tab="look" aria-selected="false"><i data-icon="palette"></i>Look</button>
       </nav>
-      <div class="gen-actions">
-        <button type="button" id="download"><i data-icon="download"></i>Download image</button>
-        <button type="button" id="hide"><i data-icon="eyeOff"></i>Hide for screenshot</button>
-      </div>
     </div>
 
     <div class="gen-ribbon">
       <section class="gen-pane" data-pane="convo">
         <div class="gen-group grow">
-          <ol class="gen-msgs" id="msgList" aria-label="Messages"></ol>
-          <div class="gen-add">
-            <button type="button" id="addThem"><i data-icon="plus"></i>Add partner</button>
-            <button type="button" id="addMe"><i data-icon="plus"></i>Add you</button>
-            <button type="button" id="addSong"><i data-icon="music"></i>Add song</button>
+          <ol class="gen-thread" id="msgList" aria-label="Messages"></ol>
+          <div class="gen-compose">
+            <span class="gen-whoseg" role="group" aria-label="Who sends it"><button type="button" data-who="them">Partner</button><button type="button" data-who="me">You</button></span>
+            <input id="compose" aria-label="New message" placeholder="Partner's message" autocomplete="off">
+            <button type="button" class="gen-round" id="addSong" aria-label="Add song" title="Add a song from a Spotify link"><i data-icon="music"></i></button>
+            <button type="button" class="gen-round fill" id="addMsg" aria-label="Add message" title="Add message"><i data-icon="plus"></i></button>
           </div>
         </div>
       </section>
@@ -130,10 +127,14 @@
         </div>
       </section>
 
-      <footer class="gen-credit">
-        <p>Made with ☕ &amp; ❤️ by <b>@akiakyo</b></p>
-      </footer>
     </div>
+    <div class="gen-actions">
+      <button type="button" id="download"><i data-icon="download"></i>Download image</button>
+      <button type="button" id="hide"><i data-icon="eyeOff"></i>Hide for screenshot</button>
+    </div>
+    <footer class="gen-credit">
+      <p>Made with ☕ &amp; ❤️ by <b>@akiakyo</b></p>
+    </footer>
   </header>
 
   <main class="gen-stage">

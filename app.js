@@ -1,60 +1,111 @@
 /* The ribbon. It keeps the state and sends it to the chat room preview (room.html in the iframe)
    on every change. */
 
-// ---- the conversation: a list of messages, edited row by row ------------------------------
+// ---- the conversation: drawn as a chat thread, edited in place (aky's pick, 2026-12-12) ---------
+//
+// Each message is a bubble you type straight into: partner's on the left, yours on the right. Tap
+// one to get its tools (who sends it, reaction, move, remove). The bar at the bottom adds the next
+// one, or a song from a Spotify link.
 
-/** { mine, text, reaction ("" or an emoji), count } -- one per row in the Conversation tab. A song
- *  row also has song: { link, title, artist, art, state }, filled from the pasted Spotify link. */
+/** { mine, text, reaction ("" or an emoji), count } -- one per bubble. A song also has
+ *  song: { link, title, artist, art, state, id }, filled from the pasted Spotify link. */
 let messages = [];
+let selected = -1;
+let picking = false;
+let composeMine = false;
+
+function bubbleHtml(m, i) {
+  if (m.song) {
+    const s = m.song;
+    return `<button type="button" class="gen-songbub" data-i="${i}" aria-label="Song: ${esc(s.title || "no song yet")}">
+      ${s.art ? `<img src="${esc(s.art)}" alt="">` : `<span class="gen-cover" aria-hidden="true">${lucide("music", 18, 2.2)}</span>`}
+      <span><b>${esc(s.title || "Paste a Spotify link")}</b><small>${esc(s.artist || "Artist")}</small></span></button>`;
+  }
+  return `<span class="gen-bub" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${m.mine ? "Your message" : "Partner's message"}" data-i="${i}" data-placeholder="${m.mine ? "Your message" : "Partner's message"}">${esc(m.text)}</span>`;
+}
 
 function renderList() {
   const list = $("msgList");
-  list.innerHTML = messages.map((m, i) => `
-    <li class="gen-msg ${m.mine ? "is-me" : "is-them"}">
-      <span class="gen-num" aria-hidden="true">${i + 1}</span>
-      <button type="button" class="gen-who" data-act="who" data-i="${i}" title="Switch who sends it">${m.mine ? "You" : "Partner"}</button>
-      ${m.song ? `<span class="gen-song">
-        <input class="gen-song-link" data-i="${i}" value="${esc(m.song.link)}" placeholder="Paste a Spotify song link" inputmode="url">
-        <input class="gen-song-title" data-i="${i}" value="${esc(m.song.title)}" placeholder="Song title">
-        <input class="gen-song-artist" data-i="${i}" value="${esc(m.song.artist)}" placeholder="Artist">
-        ${m.song.state ? `<small class="gen-song-note">${esc(m.song.state)}</small>` : ""}
-      </span>` : `<input class="gen-text" data-i="${i}" value="${esc(m.text)}" placeholder="${m.mine ? "Your message" : "Partner's message"}">`}
-      <select class="gen-react" data-i="${i}" title="Reaction">
-        <option value="">No reaction</option>
-        ${REACTIONS.map((r) => `<option value="${r}"${m.reaction === r ? " selected" : ""}>${r}</option>`).join("")}
-      </select>
-      <select class="gen-count" data-i="${i}" title="How many reacted"${m.reaction ? "" : " disabled"}>
-        ${[1, 2, 3].map((n) => `<option value="${n}"${m.count === n ? " selected" : ""}>×${n}</option>`).join("")}
-      </select>
-      <button type="button" class="gen-icon" data-act="up" data-i="${i}" title="Move up"${i ? "" : " disabled"}>${lucide("arrowUp", 15, 2.2)}</button>
-      <button type="button" class="gen-icon" data-act="down" data-i="${i}" title="Move down"${i < messages.length - 1 ? "" : " disabled"}>${lucide("arrowDown", 15, 2.2)}</button>
-      <button type="button" class="gen-icon danger" data-act="del" data-i="${i}" title="Remove">${lucide("x", 15, 2.2)}</button>
-    </li>`).join("");
+  if (!messages.length) { list.innerHTML = `<li class="gen-empty">No messages yet. Type one below.</li>`; return }
+  list.innerHTML = messages.map((m, i) => {
+    const sel = i === selected;
+    const s = m.song;
+    return `<li class="gen-row ${m.mine ? "is-me" : "is-them"}${sel ? " is-sel" : ""}">
+      ${bubbleHtml(m, i)}
+      ${m.reaction ? `<button type="button" class="gen-chip" data-act="react" data-i="${i}" title="Change the reaction">${m.reaction}<small>×${m.count}</small></button>` : ""}
+      ${sel ? `<div class="gen-tools" role="toolbar" aria-label="Message tools">
+        <button type="button" class="gen-tool-who" data-act="who" data-i="${i}" title="Switch who sends it">${m.mine ? "You" : "Partner"}</button>
+        <button type="button" data-act="react" data-i="${i}" aria-label="Reaction" title="Reaction"${picking ? ' aria-pressed="true"' : ""}>${lucide("smilePlus", 17, 2.1)}</button>
+        <button type="button" data-act="up" data-i="${i}" aria-label="Move up" title="Move up"${i ? "" : " disabled"}>${lucide("arrowUp", 17, 2.1)}</button>
+        <button type="button" data-act="down" data-i="${i}" aria-label="Move down" title="Move down"${i < messages.length - 1 ? "" : " disabled"}>${lucide("arrowDown", 17, 2.1)}</button>
+        <button type="button" class="danger" data-act="del" data-i="${i}" aria-label="Remove" title="Remove">${lucide("x", 17, 2.2)}</button>
+      </div>` : ""}
+      ${sel && picking ? `<div class="gen-picker" role="group" aria-label="Reaction">
+        <button type="button" class="gen-none${m.reaction ? "" : " on"}" data-react="" data-i="${i}">None</button>
+        ${REACTIONS.map((r) => `<button type="button" data-react="${r}" data-i="${i}"${m.reaction === r ? ' class="on"' : ""}>${r}</button>`).join("")}
+        <span class="gen-counts">${[1, 2, 3].map((n) => `<button type="button" data-count="${n}" data-i="${i}"${m.count === n ? ' class="on"' : ""}${m.reaction ? "" : " disabled"} title="How many reacted">×${n}</button>`).join("")}</span>
+      </div>` : ""}
+      ${sel && s ? `<div class="gen-songfields">
+        <input class="gen-song-link" data-i="${i}" value="${esc(s.link)}" placeholder="Paste a Spotify song link" inputmode="url" aria-label="Spotify song link">
+        <input class="gen-song-title" data-i="${i}" value="${esc(s.title)}" placeholder="Song title" aria-label="Song title">
+        <input class="gen-song-artist" data-i="${i}" value="${esc(s.artist)}" placeholder="Artist" aria-label="Artist">
+        ${s.state ? `<small class="gen-song-note">${esc(s.state)}</small>` : ""}
+      </div>` : ""}
+    </li>`;
+  }).join("");
 }
 
+/** Picks a bubble and redraws, then puts the cursor back where the person was typing. */
+function select(i, focusText = true) {
+  if (i === selected) return;
+  selected = i;
+  picking = false;
+  renderList();
+  if (!focusText) return;
+  const el = $("msgList").querySelector(`.gen-bub[data-i="${i}"]`);
+  if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r) }
+}
+
+$("msgList").addEventListener("focusin", (event) => {
+  const el = event.target.closest(".gen-bub");
+  if (el) select(Number(el.dataset.i));
+});
 $("msgList").addEventListener("input", (event) => {
   const el = event.target;
   const m = messages[Number(el.dataset.i)];
   if (!m) return;
-  if (el.classList.contains("gen-text")) m.text = el.value;
-  if (el.classList.contains("gen-song-title")) m.song.title = el.value;
-  if (el.classList.contains("gen-song-artist")) { m.song.artist = el.value; if (m.song.state.startsWith("Type the artist") && el.value.trim()) { m.song.state = ""; renderNote(m) } }
+  if (el.classList.contains("gen-bub")) m.text = el.innerText.replace(/\n$/, "");
+  if (el.classList.contains("gen-song-title")) { m.song.title = el.value; refreshSongBubble(m) }
+  if (el.classList.contains("gen-song-artist")) { m.song.artist = el.value; refreshSongBubble(m); if (m.song.state.startsWith("Type the artist") && el.value.trim()) { m.song.state = ""; renderNote(m) } }
   if (el.classList.contains("gen-song-link")) { m.song.link = el.value; lookUpSong(m) }
-  if (el.classList.contains("gen-react")) { m.reaction = el.value; renderList() }
-  if (el.classList.contains("gen-count")) m.count = Number(el.value) || 1;
   render();
 });
+$("msgList").addEventListener("keydown", (event) => {
+  // Enter finishes the bubble (Shift+Enter for a new line); Escape puts the tools away.
+  if (event.key === "Enter" && !event.shiftKey && event.target.classList.contains("gen-bub")) { event.preventDefault(); $("compose").focus() }
+  if (event.key === "Escape") { selected = -1; picking = false; renderList() }
+});
 $("msgList").addEventListener("click", (event) => {
-  const btn = event.target.closest("button[data-act]");
+  const bub = event.target.closest(".gen-bub");
+  if (bub) { select(Number(bub.dataset.i)); return }
+  const song = event.target.closest(".gen-songbub");
+  if (song) { const i = Number(song.dataset.i); if (i !== selected) { select(i, false); $("msgList").querySelector(".gen-song-link")?.focus() } return }
+  if (event.target === $("msgList")) { selected = -1; picking = false; renderList(); return }
+  const btn = event.target.closest("button[data-act], button[data-react], button[data-count]");
   if (!btn) return;
   const i = Number(btn.dataset.i);
-  if (btn.dataset.act === "who") messages[i].mine = !messages[i].mine;
-  if (btn.dataset.act === "del") messages.splice(i, 1);
-  if (btn.dataset.act === "up" && i > 0) [messages[i - 1], messages[i]] = [messages[i], messages[i - 1]];
-  if (btn.dataset.act === "down" && i < messages.length - 1) [messages[i + 1], messages[i]] = [messages[i], messages[i + 1]];
+  const m = messages[i];
+  if ("react" in btn.dataset) { m.reaction = btn.dataset.react; if (!m.reaction) m.count = 1 }
+  else if ("count" in btn.dataset) m.count = Number(btn.dataset.count) || 1;
+  else if (btn.dataset.act === "react") { if (selected !== i) { selected = i; picking = true } else picking = !picking }
+  else if (btn.dataset.act === "who") m.mine = !m.mine;
+  else if (btn.dataset.act === "del") { messages.splice(i, 1); selected = -1; picking = false }
+  else if (btn.dataset.act === "up" && i > 0) { [messages[i - 1], messages[i]] = [messages[i], messages[i - 1]]; selected = i - 1 }
+  else if (btn.dataset.act === "down" && i < messages.length - 1) { [messages[i + 1], messages[i]] = [messages[i], messages[i + 1]]; selected = i + 1 }
   renderList();
   render();
 });
+
 // A pasted Spotify song link is read through Spotify's public oEmbed (open to any page, no key):
 // it gives the title and the cover. It has no artist, so that one is typed in. The link itself is
 // never shown in the preview -- the chat draws a song as its card, not as a link.
@@ -81,31 +132,50 @@ function lookUpSong(m) {
       m.song.id = "";
       m.song.state = "Couldn't read that song. Check the link.";
     }
+    const focused = document.activeElement?.className;
     renderList();
+    if (focused) $("msgList").querySelector(`.${focused.split(" ")[0]}`)?.focus();
     render();
   }, 350);
 }
 function renderNote(m) {
-  const i = messages.indexOf(m);
-  const row = $("msgList").children[i];
-  if (!row) return;
-  let note = row.querySelector(".gen-song-note");
+  const box = $("msgList").querySelector(`.gen-songfields .gen-song-link[data-i="${messages.indexOf(m)}"]`)?.parentElement;
+  if (!box) return;
+  let note = box.querySelector(".gen-song-note");
   if (!m.song.state) { note?.remove(); return }
-  if (!note) { note = document.createElement("small"); note.className = "gen-song-note"; row.querySelector(".gen-song").append(note) }
+  if (!note) { note = document.createElement("small"); note.className = "gen-song-note"; box.append(note) }
   note.textContent = m.song.state;
 }
+function refreshSongBubble(m) {
+  const b = $("msgList").querySelector(`.gen-songbub[data-i="${messages.indexOf(m)}"]`);
+  if (!b) return;
+  b.querySelector("b").textContent = m.song.title || "Paste a Spotify link";
+  b.querySelector("small").textContent = m.song.artist || "Artist";
+}
 
-function addMessage(mine, song) {
-  messages.push({ mine, text: "", reaction: "", count: 1, ...(song ? { song: { link: "", title: "", artist: "", art: "", state: "", id: "" } } : {}) });
+// ---- the bar at the bottom: who sends it, the text, a song, add ------------------------------
+
+function setComposeWho(mine) {
+  composeMine = mine;
+  document.querySelectorAll(".gen-whoseg button").forEach((b) => b.classList.toggle("on", (b.dataset.who === "me") === mine));
+  $("compose").placeholder = mine ? "Your message" : "Partner's message";
+}
+function addMessage(song) {
+  const text = $("compose").value;
+  if (!song && !text.trim()) { $("compose").focus(); return }
+  messages.push({ mine: composeMine, text: song ? "" : text, reaction: "", count: 1, ...(song ? { song: { link: "", title: "", artist: "", art: "", state: "", id: "" } } : {}) });
+  $("compose").value = "";
+  selected = song ? messages.length - 1 : -1;
+  picking = false;
   renderList();
   render();
-  const inputs = $("msgList").querySelectorAll(":is(.gen-text, .gen-song-link)");
-  inputs[inputs.length - 1]?.focus();
-  $("msgList").scrollTop = $("msgList").scrollHeight;
+  if (song) $("msgList").querySelector(".gen-song-link")?.focus(); else $("compose").focus();
+  $("msgList").lastElementChild?.scrollIntoView({ block: "nearest" });
 }
-$("addThem").addEventListener("click", () => addMessage(false));
-$("addMe").addEventListener("click", () => addMessage(true));
-$("addSong").addEventListener("click", () => addMessage(true, true));
+document.querySelectorAll(".gen-whoseg button").forEach((b) => b.addEventListener("click", () => { setComposeWho(b.dataset.who === "me"); $("compose").focus() }));
+$("compose").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addMessage(false) } });
+$("addMsg").addEventListener("click", () => addMessage(false));
+$("addSong").addEventListener("click", () => addMessage(true));
 
 // ---- state --------------------------------------------------------------------------------
 
@@ -236,8 +306,8 @@ async function download() {
 document.querySelectorAll("[data-icon]").forEach((el) => { el.outerHTML = lucide(el.dataset.icon, 16, 2.2) });
 
 fillSelects();
-// Everything starts empty, with placeholders: one partner row and one of yours to type into.
-messages = [{ mine: false, text: "", reaction: "", count: 1 }, { mine: true, text: "", reaction: "", count: 1 }];
+// Everything starts empty, with placeholders: the thread waits for the first message.
+setComposeWho(false);
 renderList();
 render();
 document.querySelectorAll(".gen-top .gen-pane:not([data-pane=convo]) :is(input, select, textarea)").forEach((el) => {
