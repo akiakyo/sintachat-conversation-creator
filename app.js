@@ -119,10 +119,11 @@ function randomize() {
   $("timer").value = `${String(2 + Math.floor(Math.random() * 25)).padStart(2, "0")}:${String(Math.floor(Math.random() * 60)).padStart(2, "0")}`;
   // About half the time the partner is a Plus member wearing a skin.
   const partnerPlus = Math.random() < 0.5;
+  const everyday = SKINS.filter((s) => ["Plus mascots", "Designs", "Pro designs", "Characters"].includes(s[2]));
   $("pPlus").checked = partnerPlus;
-  $("themStyle").value = partnerPlus ? `skin:${pick(SKINS)[0]}` : "plain";
+  $("themStyle").value = partnerPlus ? `skin:${pick(everyday)[0]}` : "plain";
   const roll = Math.random();
-  $("meStyle").value = roll < 0.45 ? `skin:${pick(SKINS)[0]}` : roll < 0.8 ? `color:${pick(COLORS)[0]}` : "plain";
+  $("meStyle").value = roll < 0.45 ? `skin:${pick(everyday)[0]}` : roll < 0.8 ? `color:${pick(COLORS)[0]}` : "plain";
   // The pack's own reactions, plus a sprinkle of random ones.
   messages = pack.lines.map(([who, text, r]) => {
     const [reaction, count] = r ? Object.entries(r)[0] : Math.random() < 0.15 ? [pick(REACTIONS), 1] : ["", 1];
@@ -136,10 +137,12 @@ function randomize() {
 
 function fillSelects() {
   $("pVibe").innerHTML = `<option value="">(none)</option>` + VIBES.map((v) => `<option>${v}</option>`).join("");
-  const skinOpts = SKINS.map(([v, l]) => `<option value="skin:${v}">Plus · ${l}</option>`).join("");
+  // Grouped like the site's skin picker: mascots, designs, Pro, team, characters, Christmas, streaks.
+  const groups = [...new Set(SKINS.map((s) => s[2]))];
+  const skinOpts = groups.map((g) => `<optgroup label="${g}">${SKINS.filter((s) => s[2] === g).map(([v, l]) => `<option value="skin:${v}">${l}</option>`).join("")}</optgroup>`).join("");
   const colorOpts = COLORS.map(([v, l]) => `<option value="color:${v}">Chat color · ${l}</option>`).join("");
-  $("meStyle").innerHTML = `<option value="plain">Plain (default)</option><optgroup label="Premium bubbles">${skinOpts}</optgroup><optgroup label="Chat colors">${colorOpts}</optgroup>`;
-  $("themStyle").innerHTML = `<option value="plain">Plain (default)</option><optgroup label="Premium bubbles">${skinOpts}</optgroup>`;
+  $("meStyle").innerHTML = `<option value="plain">Plain (default)</option>${skinOpts}<optgroup label="Chat colors">${colorOpts}</optgroup>`;
+  $("themStyle").innerHTML = `<option value="plain">Plain (default)</option>${skinOpts}`;
 }
 
 // ---- download ------------------------------------------------------------------------------

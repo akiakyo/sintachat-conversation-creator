@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="100" height="150">
+  <!-- SintaChat Christmas '26: a parol, the Filipino star lantern, hanging from its string. -->
+  <path d="M50 0v26" stroke="#b98a2e" stroke-width="2"/>
+  <g transform="translate(50 66)" stroke-linejoin="round">
+    <circle r="38" fill="none" stroke="#e0b44a" stroke-width="5"/>
+    <circle r="38" fill="none" stroke="#8b0016" stroke-width="1.5" stroke-dasharray="3 6"/>
+    <path d="M0-36l10.6 21.4 23.6 3.4-17.1 16.7 4 23.5L0 17.9l-21.1 11.1 4-23.5-17.1-16.7 23.6-3.4z" fill="#d61f2c" stroke="#8b0016" stroke-width="3"/>
+    <path d="M0-20l5.9 11.9 13.1 1.9-9.5 9.3 2.2 13.1L0 9.9l-11.7 6.3 2.2-13.1-9.5-9.3 13.1-1.9z" fill="#f2c94c"/>
+    <circle r="5" fill="#fff6d6"/>
+  </g>
+  <g stroke-linecap="round" stroke-width="4" fill="none">
+    <path d="M38 102c-4 14-8 24-14 36" stroke="#e0b44a"/>
+    <path d="M50 104v40" stroke="#d61f2c"/>
+    <path d="M62 102c4 14 8 24 14 36" stroke="#e0b44a"/>
+  </g>
+</svg>

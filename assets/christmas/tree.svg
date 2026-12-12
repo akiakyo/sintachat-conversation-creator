@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170" width="120" height="170">
+  <!-- SintaChat Christmas '26: a Christmas tree with a gold star, baubles and a garland. -->
+  <g stroke="#1f4d2b" stroke-width="3" stroke-linejoin="round">
+    <rect x="50" y="138" width="20" height="24" rx="3" fill="#8a5a33" stroke="#5c3a1c"/>
+    <path d="M60 104L106 146H14z" fill="#2f7d3a"/>
+    <path d="M60 70L96 112H24z" fill="#3a9147"/>
+    <path d="M60 36L84 76H36z" fill="#45a553"/>
+  </g>
+  <g fill="none" stroke="#f2c94c" stroke-width="2.5" stroke-linecap="round">
+    <path d="M40 66q20 8 40-2"/><path d="M32 100q28 12 58-2"/><path d="M24 134q36 14 72-2"/>
+  </g>
+  <g stroke="#2a1a1e" stroke-width="1.2">
+    <circle cx="50" cy="88" r="5" fill="#e0283a"/><circle cx="74" cy="92" r="5" fill="#f2c94c"/>
+    <circle cx="40" cy="122" r="5.5" fill="#4aa3e0"/><circle cx="64" cy="126" r="5.5" fill="#e0283a"/><circle cx="86" cy="120" r="5.5" fill="#fff3d6"/>
+    <circle cx="58" cy="58" r="4.5" fill="#fff3d6"/>
+  </g>
+  <path d="M60 10l5.3 10.7 11.8 1.7-8.5 8.3 2 11.7L60 36.9l-10.6 5.5 2-11.7-8.5-8.3 11.8-1.7z" fill="#f2c94c" stroke="#b7820f" stroke-width="2" stroke-linejoin="round"/>
+</svg>

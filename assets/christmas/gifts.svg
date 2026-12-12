@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 146 96" width="146" height="96">
+  <!-- SintaChat Christmas '26: two wrapped gifts and a candy cane leaning on them. -->
+  <g stroke="#2a1a1e" stroke-width="2" stroke-linejoin="round">
+    <rect x="8" y="34" width="58" height="50" rx="5" fill="#c8102e"/>
+    <rect x="31" y="34" width="12" height="50" fill="#f2c94c"/>
+    <rect x="4" y="26" width="66" height="14" rx="4" fill="#e3313f"/>
+    <rect x="31" y="26" width="12" height="14" fill="#f2c94c"/>
+    <path d="M37 26c-10-14-24-8-14 0zM37 26c10-14 24-8 14 0z" fill="#f2c94c"/>
+    <rect x="72" y="50" width="44" height="34" rx="4" fill="#2f7d3a"/>
+    <rect x="88" y="50" width="10" height="34" fill="#fffaf2"/>
+    <rect x="69" y="44" width="50" height="11" rx="3" fill="#3a9147"/>
+    <rect x="88" y="44" width="10" height="11" fill="#fffaf2"/>
+  </g>
+  <g transform="translate(116 20) rotate(14)">
+    <path d="M0 66V12a9 9 0 0 1 18 0v4" fill="none" stroke="#2a1a1e" stroke-width="9" stroke-linecap="round"/>
+    <path d="M0 66V12a9 9 0 0 1 18 0v4" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M0 66V12a9 9 0 0 1 18 0v4" fill="none" stroke="#e0283a" stroke-width="6" stroke-dasharray="4 4.5"/>
+  </g>
+</svg>

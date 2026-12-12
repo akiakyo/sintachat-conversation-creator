@@ -14,7 +14,9 @@ function bubbleLook(style, mine, emoji, text) {
   if (kind === "skin") {
     const length = text.trim().length;
     const size = length <= 8 ? "plus-message-xs" : length <= 22 ? "plus-message-short" : "";
-    return { row: `message-system-normal sender-plus-message ${value !== "cat" ? `plus-bubble-${value}` : ""} ${size}`, bubble: "", css: "" };
+    const art = value in ART ? value : "";
+    return { row: `message-system-normal sender-plus-message ${value !== "cat" ? `plus-bubble-${value}` : ""} ${art ? "plus-art" : ""} ${size}`,
+      bubble: art ? `sa-bubble sa-${art}` : "", css: "", art: art ? ART[art] : "" };
   }
   if (kind === "color" && mine) {
     return { row: "message-system-normal", bubble: "bubble-accent", css: `--bubble-accent:${value};--bubble-fill:${COLOR_FILL[value] || value}` };
@@ -35,17 +37,18 @@ function spokenDuration(timer) {
   return parts.join(" ");
 }
 
-/** The Conversation Ended panel: the site's own markup (captured.js) with this chat's details in it. */
+/** The Conversation Ended sheet: the site's own markup (captured.js) with this chat's details in it.
+ *  With the conversation shown, the sheet shrinks to its pill, as on the site. */
 function endedDock(s) {
   const name = esc(s.pName || "your match"), stars = Number(s.endedStars) || 0;
   const row = [1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${n === stars}" data-star="${n}" class="${n <= stars ? "lit" : ""}">${n <= stars ? ICON.starFull : ICON.starEmpty}</button>`).join("");
   const thanks = stars ? `<small class="ended-dock-thanks" role="status">Thanks — you gave ${stars} ${stars === 1 ? "star" : "stars"}.</small>` : "";
-  const toggle = s.endedShow ? `<button type="button" class="ended-dock-toggle">${ICON.eyeOff}Hide the conversation</button>` : "";
-  return ENDED_DOCK
+  return ENDED_SHEET
+    .replace("%SHEET%", s.endedShow ? " is-pill is-settled" : "")
     .replace("%WHO%", s.endedBy === "self" ? "You ended the chat" : `${name} ended the chat`)
-    .replace("%TALK%", spokenDuration(s.timer))
-    .replace("%STARS%", `<div class="ended-dock-stars" role="radiogroup"${stars ? ` data-rated="${stars}"` : ""}>${row}</div>`)
-    .replace("%TOGGLE%", thanks + toggle)
+    .replaceAll("%TALK%", spokenDuration(s.timer))
+    .replace("%STARS%", `<div class="ended-dock-stars" role="radiogroup" aria-labelledby="ended-dock-rate-label"${stars ? ` data-rated="${stars}"` : ""}>${row}</div>`)
+    .replace("%THANKS%", thanks)
     .replaceAll("%NAME%", name);
 }
 
@@ -82,7 +85,7 @@ function render(s) {
     const last = i === messages.length - 1;
     const body = emoji
       ? `<div class="emoji-message-hitbox"><span class="imessage-emoji-only ${m.mine ? "mine" : "theirs"}">${esc(m.text)}</span></div>`
-      : `<div class="bubble ${look.bubble}"${look.css ? ` style="${look.css}"` : ""}><div class="imessage-content"><span class="imessage-text">${esc(m.text)}</span></div></div>`;
+      : `<div class="bubble ${look.bubble}"${look.css ? ` style="${look.css}"` : ""}><div class="imessage-content"><span class="imessage-text"><span class="mk-p"><span>${esc(m.text)}</span></span></span></div>${look.art || ""}</div>`;
     rows.push(`<div class="message-row ${m.mine ? "mine" : "theirs"} ${look.row} ${groupedBefore ? "grouped-before" : ""} ${groupedAfter ? "grouped-after" : ""} ${reactions.length ? "has-reactions" : ""} is-settled">
       <div class="bubble-wrap"><div class="bubble-cluster"><div class="message-surface">${body}
         ${reactions.length ? `<div class="reaction-summary"><div class="reaction-pill">${reactions.slice(0, 3).map(([e]) => `<i class="reaction-emoji">${e}</i>`).join("")}${total > reactions.length ? `<b class="reaction-count">${total}</b>` : ""}</div></div>` : ""}
@@ -91,11 +94,15 @@ function render(s) {
       ${i % WATERMARK_EVERY === 0 && s.watermark ? `<span class="message-watermark" aria-hidden="true">SintaChat.com</span>` : ""}
       </div></div></div>`);
   });
-  if (s.typing && !ended) rows.push(`<div class="typing"><i></i><i></i><i></i><span>typing</span></div>`);
+  if (s.typing && !ended) {
+    const skin = s.themStyle.startsWith("skin:") && TYPING_SKINS.includes(s.themStyle.slice(5)) ? s.themStyle.slice(5) : "";
+    const extra = skin === "manilabay" ? `<b class="ty-sun" aria-hidden="true"></b>` : skin === "gumamela" ? `<b class="ty-flower" aria-hidden="true"></b>` : skin === "terminal" ? `<b class="ty-prompt" aria-hidden="true">&gt;</b>` : "";
+    rows.push(`<div class="typing${skin ? ` is-skin ty-${skin}` : ""}" aria-label="${esc(s.pName || "Your match")} is typing">${skin ? `<b class="typing-glint" aria-hidden="true"></b>` : ""}${extra}<i></i><i></i><i></i><span>typing</span></div>`);
+  }
 
-  const plusChip = s.pPlus ? `<span class="id-mark id-mark-plus id-badge" role="img" aria-label="SintaChat Plus">${ICON.crownStar}</span>` : "";
-  const presence = ended ? PRESENCE_OFFLINE : s.pOnline ? PRESENCE_ONLINE
-    : `<span class="partner-presence is-idle" role="status">${ICON.moon}<i class="presence-label">Away</i></span>`;
+  const plusChip = s.pPlus ? PLUS_BADGE : "";
+  // Presence is a dot on the photo now, with the words for screen readers.
+  const presence = ended ? "offline" : s.pOnline ? "online" : "idle";
   const meta = [`<span class="partner-campus">${esc(s.pCampus || "Campus hidden")}</span>`,
     s.pVibe ? `<span class="partner-detail">Vibe: ${esc(s.pVibe)}</span>` : "",
     s.pInterests.length ? `<span class="partner-detail">Interests: ${s.pInterests.map(esc).join(" • ")}</span>` : ""].join("");
@@ -108,20 +115,20 @@ function render(s) {
   <section class="conversation-shell ${meColor ? "has-room-tint" : ""} ${ended ? "conversation-is-ended" : ""} ${ended && s.endedShow ? "conversation-history-open" : ""}"${meColor ? ` style="--chat-room-tint:${meColor}"` : ""}>
     <div class="chat-timeline"><div class="chat-timeline-content">
       <header class="partner-bar legacy-partner-bar ${ended ? "has-chat-back" : ""} ${headerOpen && !ended ? "is-actions-open" : ""}">
-        ${ended ? `<button type="button" class="chat-home-button">${ICON.back}</button>` : ""}
-        <div class="legacy-avatar" aria-hidden="true"><img src="assets/user-profile.png" alt=""></div>
+        ${ended ? `<button type="button" class="chat-home-button" aria-label="Back to Home">${ICON.back}</button>` : ""}
+        <span class="partner-avatar-wrap"><div class="legacy-avatar" aria-hidden="true"><img src="assets/user-profile.png" alt=""></div><i class="partner-presence-dot is-${presence}" aria-hidden="true"></i></span>
         <div class="partner-copy legacy-partner-copy">
-          <small>CHATTING WITH</small>
-          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${plusChip}${presence}</div>
+          <span class="partner-presence-text" role="status">${esc(s.pName || "Your match")} is ${presence === "idle" ? "away" : presence}</span>
+          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${plusChip}</div>
           <div class="partner-meta">${meta}</div>
         </div>
         <div class="chat-time">${esc(s.timer || "04:12")}</div>
-        ${ended ? HEADER_ENDED : headerOpen ? HEADER_LIVE.replace(" is-folded", "") : HEADER_LIVE}
+        ${ended ? HEADER_ENDED : (headerOpen ? HEADER_LIVE.replace(" is-folded", "") : HEADER_LIVE).replaceAll("%NAME%", esc(s.pName || "your match"))}
       </header>
       ${ended || s.lsMode === "hidden" ? "" : s.lsMode === "live"
         ? `<div class="ls-bar is-live" role="status"><span class="ls-bar-icon" aria-hidden="true">${ICON.loudspeaker}</span><p><b>Loudspeaker</b>${esc(s.lsText)}</p></div>`
         : `<div class="ls-bar"><span class="ls-bar-icon" aria-hidden="true">${ICON.loudspeaker}</span><p><b>Loudspeaker</b>Say something to everyone in chat.</p><button type="button">Book</button></div>`}
-      <div class="messages">${connected}<div class="message-flow ${ended ? "ended-message-history" : ""}">${rows.join("")}</div>${ended && !s.endedShow ? `<button type="button" class="ended-reveal-cta"><span class="ended-reveal-pill">${ICON.eye}Tap to see the conversation</span></button>` : ""}</div>
+      <div class="messages">${connected}<div class="message-flow ${ended ? "ended-message-history" : ""}">${rows.join("")}</div>${ended && !s.endedShow ? REVEAL_CTA : ""}</div>
     </div></div>
     <div class="chat-bottom-controls">
       ${ended ? endedDock(s) : `<form class="composer composer-layout" onsubmit="return false">
@@ -165,7 +172,7 @@ document.addEventListener("click", (event) => {
   const on = (selector) => event.target.closest && event.target.closest(selector);
   if (on(".header-fold-toggle")) { headerOpen = !headerOpen; lastState && render(lastState) }
   if (on(".ended-reveal-cta")) parent.postMessage({ type: "ended", show: true }, "*");
-  if (on(".ended-dock-toggle")) parent.postMessage({ type: "ended", show: false }, "*");
+  if (on(".ended-pill-options")) parent.postMessage({ type: "ended", show: false }, "*");
   const star = on("[data-star]");
   if (star) parent.postMessage({ type: "ended", stars: Number(star.dataset.star) }, "*");
 });

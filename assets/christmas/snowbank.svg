@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 40" width="400" height="40" preserveAspectRatio="none">
+  <!-- SintaChat Christmas '26: a soft snow bank the scene stands on, drawn to stretch. -->
+  <path d="M0 40V22C40 10 80 14 120 18S200 8 250 14 340 20 400 12V40z" fill="#fbfdff" stroke="#c9d6e3" stroke-width="2"/>
+  <path d="M30 26q20-6 40 0M180 22q24-6 48 0M300 22q20-6 40 0" fill="none" stroke="#dbe6f0" stroke-width="3" stroke-linecap="round"/>
+</svg>

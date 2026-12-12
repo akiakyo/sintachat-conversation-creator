@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 44" width="160" height="44">
+  <!-- SintaChat Christmas '26: one length of Christmas lights, drawn to repeat across the page. -->
+  <path d="M0 6C26 20 54 20 80 8C106 20 134 20 160 6" fill="none" stroke="#3b5d3a" stroke-width="2.2" stroke-linecap="round"/>
+  <g stroke="#2a1a1e" stroke-width="1.2">
+    <g transform="translate(20 14) rotate(-14)"><circle cy="14" r="10" fill="#e0283a" stroke="none" opacity=".22"/><rect x="-3.5" y="0" width="7" height="6" rx="1.5" fill="#6b6b6b"/><path d="M0 5c-6 2-6 13 0 17 6-4 6-15 0-17z" fill="#e0283a"/><ellipse cx="-1.5" cy="11" rx="1.4" ry="3" fill="#fff" opacity=".6" stroke="none"/></g>
+    <g transform="translate(60 16) rotate(10)"><circle cy="14" r="10" fill="#f2c94c" stroke="none" opacity=".25"/><rect x="-3.5" y="0" width="7" height="6" rx="1.5" fill="#6b6b6b"/><path d="M0 5c-6 2-6 13 0 17 6-4 6-15 0-17z" fill="#f2c94c"/><ellipse cx="-1.5" cy="11" rx="1.4" ry="3" fill="#fff" opacity=".6" stroke="none"/></g>
+    <g transform="translate(100 15) rotate(-10)"><circle cy="14" r="10" fill="#2f9e5a" stroke="none" opacity=".22"/><rect x="-3.5" y="0" width="7" height="6" rx="1.5" fill="#6b6b6b"/><path d="M0 5c-6 2-6 13 0 17 6-4 6-15 0-17z" fill="#2f9e5a"/><ellipse cx="-1.5" cy="11" rx="1.4" ry="3" fill="#fff" opacity=".6" stroke="none"/></g>
+    <g transform="translate(140 13) rotate(14)"><circle cy="14" r="10" fill="#4aa3e0" stroke="none" opacity=".22"/><rect x="-3.5" y="0" width="7" height="6" rx="1.5" fill="#6b6b6b"/><path d="M0 5c-6 2-6 13 0 17 6-4 6-15 0-17z" fill="#4aa3e0"/><ellipse cx="-1.5" cy="11" rx="1.4" ry="3" fill="#fff" opacity=".6" stroke="none"/></g>
+  </g>
+</svg>
