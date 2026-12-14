@@ -6,6 +6,6 @@ html,body{height:100%;margin:0;overflow:hidden}
 /* Scrollable, with the scrollbars hidden the way the live chat hides them. */
 *{scrollbar-width:none}
 *::-webkit-scrollbar{display:none;width:0;height:0}
-/* These work like the live chat's: the ">" in the message bar, the header's arrow, and on the ended
+/* These work like the live chat's: the header's arrow, and on the ended
    screen the reveal and the stars. */
-.conversation-shell :is(.composer-actions-toggle,.header-fold-toggle,.ended-reveal-cta,.ended-dock-toggle,.ended-dock-stars button){pointer-events:auto;cursor:pointer}
+.conversation-shell :is(.header-fold-toggle,.ended-reveal-cta,.ended-dock-toggle,.ended-dock-stars button){pointer-events:auto;cursor:pointer}

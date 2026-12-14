@@ -89,9 +89,13 @@ Ctrl+key or Ctrl+Shift+key, so they work even while typing. On a Mac, Cmd works 
 
 ## Keeping it in step with the site
 
-`vendor/`, `assets/` and `captured.js` are a copy taken on 2026-12-12 from a real chat on a local copy of
-the site (same code as sintachat.com), including its ended sheet. The stylesheets are the four the chat room
-loads, minified, in the order `room.html` lists them; fonts are in `vendor/media/`. `captured.js` also holds
+`vendor/`, `assets/` and `captured.js` are a copy taken from a real chat on a local copy of the site (same
+code as sintachat.com), including its ended sheet: first on 2026-12-12, and the stylesheets, message bar,
+replies and photos again on 2026-12-15. The stylesheets are the ones the chat room loads, minified and
+joined in the order it loads them: `room-1.css` is the site-wide part (the generator's panel uses it too)
+and `room-2.css` the room's own; fonts are in `vendor/media/`. A production build now splits its styles
+into many small files, so join them in load order into these two (the site-wide part ends with the
+Christmas scene's `.home-ed-col` rule). `captured.js` also holds
 the drawn bubble designs (`ART`), rendered from the site's own `SkinArt` component, and `shared.js` the site's
 whole skin list. If the chat room's look changes on sintachat.com, copy all of them again, along with the
 fonts' class names on `<html>` in `room.html` and `index.html`, which change with each build.
