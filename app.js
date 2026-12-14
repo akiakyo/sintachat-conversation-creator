@@ -299,7 +299,7 @@ function readState() {
     // A song shows once it has a title (from the link, or typed).
     messages: messages.filter((m) => m.song ? m.song.title.trim() : m.image ? m.image.ok : m.text.trim()).map((m) => ({ mine: m.mine, text: m.text,
       song: m.song ? { title: m.song.title.trim(), artist: m.song.artist.trim(), art: m.song.art } : null,
-      image: m.image ? { src: m.image.link, aspect: Math.min(1.6, Math.max(0.6, m.image.w / m.image.h || 4 / 3)) } : null,
+      image: m.image ? { src: m.image.link, aspect: Math.min(2, Math.max(0.5, m.image.w / m.image.h || 4 / 3)) } : null,
       replyTo: m.replyTo ? { mine: m.replyTo.mine, text: labelOf(m.replyTo) } : null,
       reactions: m.reaction ? { [m.reaction]: m.count || 1 } : {} })),
   };

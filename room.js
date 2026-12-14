@@ -24,9 +24,7 @@ function bubbleLook(style, mine, emoji, text) {
   return { row: "message-system-normal", bubble: "", css: "" };
 }
 
-// The message bar behaves like the live one on a phone: while it is focused or has text, End and the
-// action icons fold behind a ">" so the field can grow; tapping ">" brings them back until you type.
-let lastState = null, fieldFocused = false, actionsPinned = false, redrawing = false, headerOpen = false;
+let lastState = null, redrawing = false, headerOpen = false;
 
 /** "04:12" as the Conversation Ended panel says it: "4 minutes 12 seconds". */
 function spokenDuration(timer) {
@@ -54,7 +52,9 @@ function endedDock(s) {
 
 function render(s) {
   lastState = s;
-  const collapsed = (fieldFocused || !!(s.draft || "").trim()) && !actionsPinned;
+  // The message bar as it is on the site: with text in it, End steps away, the photo, voice and emoji
+  // fold out of the field, Games turns into Search and the send button comes in.
+  const typingNow = !!(s.draft || "").trim();
   const ended = !!s.ended;
   document.documentElement.dataset.theme = s.theme;
   document.documentElement.classList.toggle("live-chat", !ended);
@@ -92,11 +92,12 @@ function render(s) {
         <span class="song-share-meta"><b>${esc(m.song.title)}</b><small>${esc(m.song.artist)}</small></span>
         <span class="song-share-progress" aria-hidden="true"><i style="width:0%"></i></span>
       </button><div class="song-share-engine" aria-hidden="true"></div></div>` : "";
-    // A photo is the chat's photo frame (ChatPhoto, shown and finished loading) in a photo bubble.
-    const photo = m.image ? `<button type="button" class="chat-photo-open chat-photo-revealed" aria-label="Open photo"><div class="refine-frame" role="img" aria-label="Sent" data-status="complete" style="--rf-w:260px;--rf-aspect:${m.image.aspect} / 1;--rf-radius:18px;--rf-stage:380ms;--rf-blur:0px;--rf-sat:1;--rf-scale:1;--rf-opacity:1"><div class="refine-frame__media" aria-hidden="true"><div class="refine-frame__print"><img src="${esc(m.image.src)}" alt="Photo sent in this chat" draggable="false"></div><canvas class="refine-frame__mosaic"></canvas></div><div class="refine-frame__sweep" aria-hidden="true"></div></div></button>` : "";
-    // A reply shows the line and the quoted message above the bubble, as MessageRow does.
-    const replyLabel = m.replyTo ? (m.mine ? (m.replyTo.mine ? "You replied to yourself" : "You replied") : (m.replyTo.mine ? `${esc(s.pName || "Anonymous Isko")} replied` : `${esc(s.pName || "Anonymous Isko")} replied to themselves`)) : "";
-    const reply = m.replyTo ? `<i class="reply-thread-rail" aria-hidden="true"></i><div class="reply-thread"><span class="reply-thread-label">${replyLabel}</span><button type="button" class="reply-thread-quote">${esc(m.replyTo.text)}</button></div>` : "";
+    // A photo is the chat's photo frame (ChatPhoto, shown and finished loading): the picture itself at
+    // its own shape, in a photo bubble.
+    const photo = m.image ? `<button type="button" class="chat-photo-open chat-photo-revealed" aria-label="Open photo"><span class="chat-photo-frame" style="aspect-ratio:${m.image.aspect} / 1" data-loaded="true"><img src="${esc(m.image.src)}" alt="Photo sent in this chat" decoding="async" draggable="false"></span></button>` : "";
+    // A reply quotes the message as its own soft bubble above this one, "You: ..." for your own words
+    // and "Them: ..." for your match's, as MessageReplyContext does.
+    const reply = m.replyTo ? `<div class="reply-thread"><button type="button" class="reply-thread-quote"><span class="reply-thread-text">${m.replyTo.mine ? "You" : "Them"}: ${esc(m.replyTo.text)}</span></button></div>` : "";
     const body = photo ? `<div class="bubble bubble-photo">${photo}</div>` : song ? `<div class="bubble bubble-song">${song}</div>` : emoji
       ? `<div class="emoji-message-hitbox"><span class="imessage-emoji-only ${m.mine ? "mine" : "theirs"}">${esc(m.text)}</span></div>`
       : `<div class="bubble ${look.bubble}"${look.css ? ` style="${look.css}"` : ""}><div class="imessage-content"><span class="imessage-text"><span class="mk-p"><span>${esc(m.text)}</span></span></span></div>${look.art || ""}</div>`;
@@ -145,22 +146,18 @@ function render(s) {
       <div class="messages">${connected}<div class="message-flow ${ended ? "ended-message-history" : ""}">${rows.join("")}</div>${ended && !s.endedShow ? REVEAL_CTA : ""}</div>
     </div></div>
     <div class="chat-bottom-controls">
-      ${ended ? endedDock(s) : `<form class="composer composer-layout" onsubmit="return false">
-        <div class="tool-wrap composer-actions ${collapsed ? "is-collapsed" : ""}">
-          <button type="button" class="composer-actions-toggle" aria-label="Show more actions" tabindex="${collapsed ? 0 : -1}">${ICON.chevron}</button>
-          <div class="composer-actions-row"${collapsed ? " inert" : ""}>
-            <button type="button" class="composer-end-button">End</button>
-            <i class="composer-actions-divider" aria-hidden="true"></i>
-            <button type="button" class="composer-action-icon">${ICON.games}</button>
-            <button type="button" class="composer-action-icon">${ICON.photo}</button>
-            <button type="button" class="composer-action-icon composer-voice-tool">${ICON.voice}</button>
-          </div>
-        </div>
+      ${ended ? endedDock(s) : `<form class="composer composer-layout composer-lead${typingNow ? " is-typing" : ""}" onsubmit="return false">
+        <div class="composer-end-slot"${typingNow ? " inert" : ""}><button type="button" class="composer-end-button ">End</button></div>
         <div class="composer-field">
+          <button type="button" class="composer-lead-button${typingNow ? " is-search" : ""} " aria-label="${typingNow ? "Search stickers, emoji and songs" : "Games"}"><span class="composer-lead-swap" aria-hidden="true">${ICON.lead}</span></button>
           <input id="composerInput" value="${esc(s.draft)}" placeholder="Say hi!" autocomplete="off" enterkeyhint="done">
-          <div class="tool-wrap composer-plus-wrap"><div class="composer-inline-tools"><button type="button" class="composer-inline-icon">${ICON.emoji}</button></div></div>
+          <div class="tool-wrap composer-plus-wrap"><div class="composer-inline-tools"${typingNow ? " inert" : ""}>
+            <button type="button" class="composer-inline-icon" aria-label="Send a photo">${ICON.photo}</button>
+            <button type="button" class="composer-inline-icon composer-voice-tool" aria-label="Record voice message">${ICON.voice}</button>
+            <button type="button" class="composer-inline-icon " aria-label="Emoji, stickers and songs">${ICON.emoji}</button>
+          </div></div>
+          ${typingNow ? `<button type="submit" class="composer-send-button" aria-label="Send message">${ICON.send}</button>` : ""}
         </div>
-        ${s.draft.trim() ? `<button type="button" class="composer-send-button">${ICON.send}</button>` : ""}
       </form>`}
     </div>
   </section>`;
@@ -198,11 +195,3 @@ document.addEventListener("input", (event) => {
   if (event.target && event.target.id === "composerInput") parent.postMessage({ type: "draft", value: event.target.value }, "*");
 });
 document.addEventListener("keydown", (event) => { if (event.target && event.target.id === "composerInput" && event.key === "Enter") event.preventDefault() });
-
-const isField = (el) => el && el.id === "composerInput";
-document.addEventListener("focusin", (event) => { if (isField(event.target) && !redrawing && !fieldFocused) { fieldFocused = true; actionsPinned = false; lastState && render(lastState) } });
-document.addEventListener("focusout", (event) => { if (isField(event.target) && !redrawing) { fieldFocused = false; lastState && render(lastState) } });
-document.addEventListener("input", (event) => { if (isField(event.target)) actionsPinned = false });
-// The ">" keeps the field focused (like the app) and unfolds the icons.
-document.addEventListener("mousedown", (event) => { if (event.target.closest && event.target.closest(".composer-actions-toggle")) event.preventDefault() });
-document.addEventListener("click", (event) => { if (event.target.closest && event.target.closest(".composer-actions-toggle")) { actionsPinned = true; lastState && render(lastState) } });
