@@ -115,7 +115,9 @@ function render(s) {
     rows.push(`<div class="typing${skin ? ` is-skin ty-${skin}` : ""}" aria-label="${esc(s.pName || "Your match")} is typing">${skin ? `<b class="typing-glint" aria-hidden="true"></b>` : ""}${extra}<i></i><i></i><i></i><span>typing</span></div>`);
   }
 
-  const plusChip = s.pPlus ? PLUS_BADGE : "";
+  // The Verified seal comes first; Pro's blue seal stands in for the Plus chip, as on the site.
+  const seal = s.pSeal === "pro" || s.pSeal === "team" ? sealMark(s.pSeal) : "";
+  const plusChip = s.pPlus && s.pSeal !== "pro" ? PLUS_BADGE : "";
   // Presence is a dot on the photo now, with the words for screen readers.
   const presence = ended ? "offline" : s.pOnline ? "online" : "idle";
   const meta = [`<span class="partner-campus">${esc(s.pCampus || "Campus hidden")}</span>`,
@@ -134,7 +136,7 @@ function render(s) {
         <span class="partner-avatar-wrap"><div class="legacy-avatar" aria-hidden="true"><img src="assets/user-profile.png" alt=""></div><i class="partner-presence-dot is-${presence}" aria-hidden="true"></i></span>
         <div class="partner-copy legacy-partner-copy">
           <span class="partner-presence-text" role="status">${esc(s.pName || "Your match")} is ${presence === "idle" ? "away" : presence}</span>
-          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${plusChip}</div>
+          <div class="partner-name-line"><b>${esc(s.pName || "Anonymous Isko")}</b>${seal}${plusChip}</div>
           <div class="partner-meta">${meta}</div>
         </div>
         <div class="chat-time">${esc(s.timer || "04:12")}</div>
