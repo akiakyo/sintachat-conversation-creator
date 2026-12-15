@@ -289,7 +289,7 @@ function readState() {
     theme: $("theme").value, frame: $("frame").value, zoom: $("zoom").value,
     pName: $("pName").value.trim(), pCampus: $("pCampus").value.trim(), pVibe: $("pVibe").value,
     pInterests: $("pInterests").value.split(",").map((v) => v.trim()).filter(Boolean).slice(0, 3),
-    timer: $("timer").value.trim(), pPlus: $("pPlus").checked, pOnline: $("pOnline").checked,
+    timer: $("timer").value.trim(), pPlus: $("pPlus").checked, pSeal: $("pSeal").value, pOnline: $("pOnline").checked,
     meStyle: $("meStyle").value, themStyle: $("themStyle").value,
     connected: $("xConnected").checked, divider: $("xDivider").checked, watermark: $("xWatermark").checked,
     typing: $("xTyping").checked, lsMode: $("lsMode").value, vibeCard: $("xVibeCard").checked,

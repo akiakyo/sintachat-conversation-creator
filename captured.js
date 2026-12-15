@@ -75,3 +75,13 @@ const ART = {
  "morningsky": "",
  "eternal": "<span class=\"sa-art\" aria-hidden=\"true\"><i class=\"sa-o sa-laurel\"></i></span>"
 };
+
+// The Verified seals beside the name, as the site's VerifiedSeal.tsx draws them (SintaChat e94e5f2f,
+// 2026-12-16): 8 round bumps in true arcs, the tick cut out so the page shows through it. Blue for
+// Pro, gold for the SintaChat Team; their colors are the .id-seal-pro / .id-seal-team rules in
+// vendor/room-1.css.
+const SEAL_PATH = "M37.532 12.372A16 16 0 0 1 62.468 12.372A6 6 0 0 0 67.791 14.577A16 16 0 0 1 85.423 32.209A6 6 0 0 0 87.628 37.532A16 16 0 0 1 87.628 62.468A6 6 0 0 0 85.423 67.791A16 16 0 0 1 67.791 85.423A6 6 0 0 0 62.468 87.628A16 16 0 0 1 37.532 87.628A6 6 0 0 0 32.209 85.423A16 16 0 0 1 14.577 67.791A6 6 0 0 0 12.372 62.468A16 16 0 0 1 12.372 37.532A6 6 0 0 0 14.577 32.209A16 16 0 0 1 32.209 14.577A6 6 0 0 0 37.532 12.372Z";
+function sealMark(kind) {
+  const id = "cc-seal-" + kind, label = kind === "team" ? "SintaChat Verified (Gold)" : "SintaChat Verified";
+  return `<span class="id-verified id-badge" role="img" aria-label="${label}"><span class="id-seal id-seal-${kind}" aria-hidden="true"><svg viewBox="6 6 88 88" shape-rendering="geometricPrecision"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--seal-a)"/><stop offset=".5" style="stop-color:var(--seal-b)"/><stop offset="1" style="stop-color:var(--seal-c)"/></linearGradient><mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="0" y="0" width="100" height="100" fill="#fff"/><path class="id-seal-tick" d="M34.5 50.5L45 61L65.5 40" fill="none" stroke="#000" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g class="id-seal-body" mask="url(#${id}-m)"><path d="${SEAL_PATH}" fill="url(#${id})"/></g></svg></span></span>`;
+}
